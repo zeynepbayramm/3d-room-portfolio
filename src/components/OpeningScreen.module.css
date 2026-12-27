@@ -1,0 +1,47 @@
+.screen {
+  --paper: #ede3d4;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: #54362c;
+  transition: opacity 0.7s;
+}
+.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The drawing is 360 x 460; teddy, balloon and word together have their middle at y = 325. */
+.stage {
+  position: relative;
+  width: min(170px, 26vh);
+  aspect-ratio: 360 / 460;
+  transform: translateY(-20.6%);
+  fill: currentColor;
+}
+.layer,
+.group,
+.horizon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.layer {
+  overflow: visible;
+}
+.paper {
+  fill: var(--paper);
+}
+.wash {
+  fill: #e9b9b1;
+  opacity: 0.5;
+}
+/* the ground passes by and fades out at both sides */
+.horizon {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
