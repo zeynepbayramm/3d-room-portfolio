@@ -1,0 +1,10 @@
+{
+  // Cloudflare Pages settings. Secrets do not belong here: see NOTES-SERVER.md.
+  "name": "zeynep-room",
+  "pages_build_output_dir": "out",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    // the real id is filled in when the database is created
+    { "binding": "DB", "database_name": "zeynep-notes", "database_id": "to-be-filled-in", "migrations_dir": "migrations" }
+  ]
+}
