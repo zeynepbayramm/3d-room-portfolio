@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or write about this project, please credit it as below."
+type: software
+title: "Zeynep's Room: an interactive 3D room portfolio"
+abstract: "A personal portfolio in the form of a 3D bedroom that runs in the browser, built with Next.js, React Three Fiber and Three.js. The camera travels between objects, and a laptop in the room has a working desktop."
+authors:
+  - family-names: Bayram
+    given-names: Zeynep
+    alias: zeynepbayramm
+repository-code: "https://github.com/zeynepbayramm/3d-room-portfolio"
+license: MIT
+keywords:
+  - 3d portfolio
+  - interactive portfolio
+  - three.js
+  - react three fiber
+  - next.js
+  - webgl
