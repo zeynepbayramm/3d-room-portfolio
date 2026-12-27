@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ink: #3b352e;
+  --bg: #f6f4f0;
+}
+
+/* handwriting for the visitors' notes (SIL Open Font License, public/fonts/caveat-LICENSE.txt) */
+@font-face {
+  font-family: "Caveat";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/caveat-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Caveat";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/caveat-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+.font-note {
+  font-family: "Caveat", "Segoe Print", cursive;
+  font-weight: 600;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+canvas {
+  touch-action: none;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
