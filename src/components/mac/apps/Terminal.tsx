@@ -22,6 +22,7 @@ const HELP = [
   "education            degree, certificates",
   "achievements         grant and events",
   "contact              contact details",
+  "meeting              opens the calendar to request a meeting",
   "wallpaper <name>     " + WALLPAPERS.map((w) => plain(w.name)).join(", "),
   "theme <light|dark>   color of the desktop",
   "date                 date and time",
@@ -47,6 +48,9 @@ export default function Terminal({ openApp, openProject, quit }: Props) {
     const arg = more.join(" ");
     const { projects, experience, achievements, about, education, contact } = portfolio;
     switch (plain(cmd)) {
+      case "meeting":
+        openApp("calendar");
+        return ["In the calendar, choose “Request a meeting”."];
       case "help":
         return HELP;
       case "projects":

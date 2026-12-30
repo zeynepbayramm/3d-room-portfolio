@@ -119,7 +119,7 @@
 .mac-tools { flex: none; display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-bottom: 1px solid var(--line); }
 .mac-tools strong { flex: 1; text-align: center; font-weight: 600; }
 .mac-button { display: inline-block; padding: 3px 11px; border-radius: 7px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; white-space: nowrap; }
-.mac-button:hover:not(:disabled) { background: var(--tint); }
+.mac-button:hover:not(:disabled, .is-main, [aria-pressed="true"]) { background: var(--tint); }
 .mac-button:disabled { opacity: 0.42; }
 .mac-button[aria-pressed="true"], .mac-button.is-main { background: var(--accent); color: var(--face); box-shadow: none; }
 .mac-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
@@ -164,7 +164,20 @@
 .mac-month .is-other { color: var(--soft); opacity: 0.75; }
 .mac-month [aria-pressed="true"] { background: var(--tint); }
 .mac-month [aria-current="date"] { background: var(--accent); color: var(--face); font-weight: 700; }
-.mac-foot { padding: 6px 12px 11px; text-align: center; }
+.mac-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 14px 12px; }
+.mac-form { display: flex; flex-direction: column; gap: 12px; }
+.mac-form > * + * { margin-top: 0; }
+.mac-form legend, .mac-form label { font-weight: 500; }
+.mac-form legend { margin-bottom: 6px; }
+.mac-form label { display: flex; flex-direction: column; gap: 4px; }
+.mac-form :is(input, textarea) { width: 100%; padding: 6px 10px; border: 1px solid var(--soft); border-radius: 7px; background: var(--field); color: inherit; font: inherit; font-weight: 400; resize: none; }
+.mac-form .is-main { align-self: flex-start; }
+.mac-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.mac-times .mac-button { padding-inline: 4px; text-align: center; }
+.mac-times + p { margin-top: 6px; }
+.mac-error { font-weight: 600; color: var(--accent); }
+.mac-letter { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mac-pick { overflow-wrap: anywhere; }
 .mac-calc { display: flex; flex-direction: column; padding: 8px 10px 12px; }
 .mac-calc:focus-visible { outline: none; }
 .mac-calc small { flex: none; height: 17px; padding: 0 7px; text-align: right; color: var(--soft); font-size: 12px; white-space: nowrap; overflow: hidden; }
@@ -211,7 +224,7 @@
 .mac-sheet .mac-button { padding: 7px 14px; }
 .mac-sheet .mac-side button { padding-block: 9px; }
 .mac-sheet .mac-term { font-size: 13.5px; }
-.mac-sheet :is(.mac-term input, .mac-paper) { font-size: 16px; }
+.mac-sheet :is(.mac-term input, .mac-paper, .mac-form input, .mac-form textarea) { font-size: 16px; }
 .mac-sheet .mac-month button { width: 40px; height: 40px; }
 @media (max-width: 559px) {
   .mac-sheet .mac-split { flex-direction: column; }
@@ -234,5 +247,7 @@
   .mac-sheet .mac-calc button { border-radius: 8px; line-height: 1; }
   .mac-sheet .mac-month { grid-template-rows: 16px repeat(6, 1fr); padding: 2px 12px 4px; font-size: 12px; line-height: 1; }
   .mac-sheet .mac-month button { width: 44px; height: 100%; border-radius: 9px; }
-  .mac-sheet .mac-foot { display: none; }
+  .mac-sheet .mac-calendar { display: grid; grid-template: auto 1fr / 1fr 190px; }
+  .mac-sheet .mac-calendar .mac-tools { grid-column: 1 / -1; }
+  .mac-sheet .mac-foot { flex-direction: column; justify-content: center; text-align: center; }
 }
