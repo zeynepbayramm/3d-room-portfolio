@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
+import { roundedPlane } from "@/lib/geometry";
 
 /** A clickable part of a surface, in canvas pixels. `href` opens a link, `onSelect` runs code. */
 export type Region = { x: number; y: number; w: number; h: number; label: string; href?: string; onSelect?: () => void };
@@ -20,6 +21,8 @@ type Props = {
   /** heading and text for screen readers; the clickable parts are added as real buttons and links */
   title: string;
   text: string[];
+  /** corner radius in metres; square without it */
+  corner?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
   /** the material; receives the drawn texture */
@@ -37,7 +40,7 @@ function follow(r: Region) {
  * its perspective and light while the camera moves. The same content is in the
  * page as visually hidden buttons and links, for keyboards and screen readers.
  */
-export default function Surface({ size, px, draw, active, title, text, position, rotation, children }: Props) {
+export default function Surface({ size, px, draw, active, title, text, corner = 0, position, rotation, children }: Props) {
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const [pw, ph] = px;
@@ -53,6 +56,8 @@ export default function Surface({ size, px, draw, active, title, text, position,
     return { canvas, map };
   }, [pw, ph]);
   useEffect(() => () => map.dispose(), [map]);
+  const [sw, sh] = size;
+  const rounded = useMemo(() => (corner ? roundedPlane(sw, sh, corner) : null), [sw, sh, corner]);
 
   // arriving in front of the object changes nothing in the picture, so it is not drawn and uploaded again
   const marked = active ? ring : null;
@@ -107,7 +112,7 @@ export default function Surface({ size, px, draw, active, title, text, position,
           if (active) cursor("grab");
         }}
       >
-        <planeGeometry args={size} />
+        {rounded ? <primitive object={rounded} attach="geometry" /> : <planeGeometry args={size} />}
         {children(map)}
       </mesh>
       {active && (

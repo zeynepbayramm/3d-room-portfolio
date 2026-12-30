@@ -34,6 +34,12 @@ const { desk, bookshelf } = LAYOUT;
 /** Cork board for visitors' notes on the right wall, above the low shelf (w runs along z). */
 export const NOTE_BOARD = { x: HW - 0.004, y: 1.56, z: 0.42, w: 0.92, h: 0.7 };
 
+/**
+ * The phone on its stand: middle of the body, facing local +z and leaning back.
+ * `lean` is shared with the stand, so the two always touch.
+ */
+export const PHONE = { x: desk.x + 0.062, y: desk.h + 0.096, z: desk.z + 0.705, yaw: -0.9 - Math.PI / 2, lean: 0.28, w: 0.0715, h: 0.1475, d: 0.0082 };
+
 export const STOPS: Stop[] = [
   {
     id: "monitor",
@@ -75,15 +81,14 @@ export const STOPS: Stop[] = [
   {
     id: "phone",
     label: "Phone",
-    // the lit side of the phone is its local -x
-    center: new THREE.Vector3(desk.x + 0.076, desk.h + 0.071, desk.z + 0.715),
-    rotation: new THREE.Euler(-0.12, -0.9 - Math.PI / 2, 0, "YXZ"),
-    size: [0.07, 0.14],
-    fill: 0.82,
-    lift: 0.38,
-    side: 0,
+    center: new THREE.Vector3(PHONE.x, PHONE.y, PHONE.z),
+    rotation: new THREE.Euler(-PHONE.lean, PHONE.yaw, 0, "YXZ"),
+    size: [PHONE.w, PHONE.h],
+    fill: 0.84,
+    lift: 0.1,
+    side: 0.05,
     maxDistance: 0.5,
-    hit: [0.16, 0.22],
+    hit: [0.15, 0.2],
   },
   {
     id: "notes",

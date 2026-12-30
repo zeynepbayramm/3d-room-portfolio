@@ -61,6 +61,10 @@ function useCreateMaterials() {
       // headphones: soft-touch shell and knitted ear cushions
       shell: withSurface(std({ color: "#ece4da", roughness: 0.46 }), { scale: [30, 30, 30], tone: 0.03, rough: 0.12, rim: 0.12, rimPower: 3 }),
       cushion: cloth(linen, "#b9a594", 1.1, 0.3),
+      // phone: satin metal frame and stand, polished glass front, frosted glass back
+      satin: std({ color: "#d3cac1", metalness: 0.85, roughness: 0.34 }),
+      black: std({ color: "#0b0b0c", roughness: 0.12 }),
+      frost: withSurface(std({ color: "#dcbdb8", roughness: 0.38 }), { scale: [40, 40, 40], tone: 0.03, rough: 0.1, rim: 0.3, rimPower: 2.6 }),
       plastic: std({ color: "#f1f1f0", roughness: 0.42 }),
       grey: std({ color: "#c6c7c7", roughness: 0.5 }),
       ink: std({ color: C.ink, roughness: 0.6 }),

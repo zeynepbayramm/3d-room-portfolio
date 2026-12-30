@@ -14,7 +14,7 @@ import Glasses from "./Glasses";
 import Headphones from "./Headphones";
 import Laptop from "./Laptop";
 import AboutBoard from "./content/AboutBoard";
-import PhoneScreen from "./content/PhoneScreen";
+import Phone from "./Phone";
 
 
 export function Desk() {
@@ -90,14 +90,7 @@ export function Desk() {
         <Mat m="ceramic" />
       </mesh>
       <GLBProp name="potted_plant_04" height={0.18} position={[x + 0.18, h, z - 0.76]} />
-      {/* phone on stand */}
-      <group position={[x + 0.08, h + 0.07, z + 0.72]} rotation={[0, -0.9, -0.12]}>
-        <mesh castShadow>
-          <boxGeometry args={[0.012, 0.14, 0.07]} />
-          <Mat m="ink" />
-        </mesh>
-        <PhoneScreen />
-      </group>
+      <Phone />
       <DeskLamp position={[x + 0.2, h, z + 0.78]} />
     </group>
   );

@@ -49,6 +49,28 @@ export function makeBox(
   return geo;
 }
 
+/** Outline of a rectangle with round corners, centred on the origin, counter-clockwise. */
+export function roundedOutline(w: number, h: number, r: number, perCorner = 10) {
+  const out: THREE.Vector2[] = [];
+  for (let c = 0; c < 4; c++) {
+    const x = (w / 2 - r) * (c === 0 || c === 3 ? 1 : -1);
+    const y = (h / 2 - r) * (c < 2 ? 1 : -1);
+    for (let i = 0; i <= perCorner; i++) {
+      const a = (c + i / perCorner) * (Math.PI / 2);
+      out.push(new THREE.Vector2(x + Math.cos(a) * r, y + Math.sin(a) * r));
+    }
+  }
+  return out;
+}
+
+/** Flat rectangle with round corners, facing +z, with the same UVs as a PlaneGeometry. */
+export function roundedPlane(w: number, h: number, r: number) {
+  const geo = new THREE.ShapeGeometry(new THREE.Shape(roundedOutline(w, h, r)));
+  const { position, uv } = geo.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / w + 0.5, position.getY(i) / h + 0.5);
+  return geo;
+}
+
 /**
  * Puffy pillow / cushion. Width along x, height along y, thickness along z.
  * Edges collapse to a seam, centre bulges, corners pinch slightly.
