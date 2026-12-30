@@ -54,6 +54,13 @@ function useCreateMaterials() {
       ceramic: withSurface(std({ color: C.ceramic, roughness: 0.32 }), { scale: [14, 14, 14], tone: 0.04, rough: 0.12 }),
       brass: std({ color: C.brass, metalness: 0.85, roughness: 0.3 }),
       steel: std({ color: C.steel, metalness: 0.8, roughness: 0.35 }),
+      // honey tortoiseshell: polished, with cloudy patches a few millimetres wide
+      tortoise: withSurface(std({ color: "#5a3521", roughness: 0.15 }), { scale: [150, 150, 150], tone: 2.7, rough: 0.08, rim: 0.35, rimPower: 2.2 }),
+      // spectacle lenses: clear in front, catching the window when seen from the side
+      lens: withSurface(std({ color: "#eef4f5", roughness: 0.05, envMapIntensity: 2.5, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }), { edgeOpacity: 0.55, rimPower: 1.6 }),
+      // headphones: soft-touch shell and knitted ear cushions
+      shell: withSurface(std({ color: "#ece4da", roughness: 0.46 }), { scale: [30, 30, 30], tone: 0.03, rough: 0.12, rim: 0.12, rimPower: 3 }),
+      cushion: cloth(linen, "#b9a594", 1.1, 0.3),
       plastic: std({ color: "#f1f1f0", roughness: 0.42 }),
       grey: std({ color: "#c6c7c7", roughness: 0.5 }),
       ink: std({ color: C.ink, roughness: 0.6 }),

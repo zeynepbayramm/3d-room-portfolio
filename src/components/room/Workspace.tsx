@@ -10,6 +10,8 @@ import { LampLight } from "./Lamp";
 import { Mat, useMats } from "./materials";
 import { Frame } from "./Decor";
 import GLBProp from "./GLBProp";
+import Glasses from "./Glasses";
+import Headphones from "./Headphones";
 import Laptop from "./Laptop";
 import AboutBoard from "./content/AboutBoard";
 import PhoneScreen from "./content/PhoneScreen";
@@ -60,7 +62,7 @@ export function Desk() {
           <meshStandardMaterial color="#3a2415" roughness={0.3} />
         </mesh>
       </group>
-      {/* mug handle, coaster, pencils, sticky notes, glasses, earbuds case */}
+      {/* mug handle, coaster, pencils, sticky notes, glasses */}
       <mesh position={[x - 0.12, h + 0.047, z - 0.742]} rotation={[0, Math.PI / 2, 0]} castShadow>
         <torusGeometry args={[0.022, 0.005, 10, 24]} />
         <Mat m="ceramic" />
@@ -81,28 +83,7 @@ export function Desk() {
           <meshStandardMaterial color={c as string} roughness={0.95} />
         </mesh>
       ))}
-      <group position={[x - 0.1, h + 0.034, z - 0.4]} rotation={[-Math.PI / 2, 0, 1.7]}>
-        {[-1, 1].map((s) => (
-          <group key={s}>
-            <mesh position={[s * 0.031, 0, 0]} castShadow>
-              <torusGeometry args={[0.024, 0.0017, 8, 32]} />
-              <Mat m="brass" />
-            </mesh>
-            <mesh position={[s * 0.031, 0, 0]}>
-              <circleGeometry args={[0.024, 28]} />
-              <Mat m="glass" />
-            </mesh>
-            <mesh position={[s * 0.045, 0.055, -0.002]}>
-              <cylinderGeometry args={[0.0014, 0.0014, 0.11, 6]} />
-              <Mat m="brass" />
-            </mesh>
-          </group>
-        ))}
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.0014, 0.0014, 0.016, 6]} />
-          <Mat m="brass" />
-        </mesh>
-      </group>
+      <Glasses position={[x - 0.168, h + 0.0251, z - 0.418]} rotation={[0, -Math.PI / 2 + 0.24, 0]} />
       {/* pen cup */}
       <mesh position={[x + 0.24, h + 0.05, z - 0.62]} castShadow>
         <cylinderGeometry args={[0.035, 0.033, 0.1, 20]} />
@@ -186,23 +167,7 @@ export function Pegboard() {
         <Frame key={i} w={p.w} h={p.h} kind={p.kind} seed={p.seed} matted={false} color="#f4ede0" position={[p.x, p.y, 0.009]} rotation={[0, 0, p.rot]} />
       ))}
       <AboutBoard />
-      {/* headphones on a hook */}
-      <group position={[0.62, 0.22, 0.04]}>
-        <mesh position={[0, 0.02, 0.01]} rotation={[0, 0, 0]}>
-          <torusGeometry args={[0.085, 0.011, 10, 28, Math.PI]} />
-          <Mat m="plastic" />
-        </mesh>
-        {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.085, -0.01, 0.01]} rotation={[0, Math.PI / 2, 0]} castShadow>
-            <cylinderGeometry args={[0.042, 0.042, 0.035, 24]} />
-            <Mat m="linen" />
-          </mesh>
-        ))}
-        <mesh position={[0, 0.1, 0.0]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.005, 0.005, 0.04, 8]} />
-          <Mat m="brass" />
-        </mesh>
-      </group>
+      <Headphones position={[0.618, 0.405, 0.079]} turn={0.3} />
     </group>
   );
 }
