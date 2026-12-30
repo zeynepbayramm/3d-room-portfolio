@@ -1,8 +1,9 @@
 import { hasLink, parseDraft, type NoteDraft } from "../src/lib/noteRules";
 import { DAY, HOUR, SESSION, allow, body, cookie, isHuman, isZeynep, json, mailZeynep, refuse, same, sign, visitor, type Database, type Env } from "./common";
+import { decideMeeting, requestMeeting, reviewMeetings, takenTimes } from "./meetingsApi";
 
 /**
- * Server side of the note board. A note is saved as waiting, Zeynep gets a mail with its text,
+ * Server side of the note board, and the list of addresses at the end. A note is saved as waiting, Zeynep gets a mail with its text,
  * and only a press of "Approve" on the approval page (/review) puts it on the board.
  * The link in the mail only opens that page: mail programs open links by themselves, so it decides nothing.
  */
@@ -96,17 +97,22 @@ export async function handle(request: Request, env: Env, later: (p: Promise<unkn
   const route = `${request.method} ${new URL(request.url).pathname.replace(/\/$/, "")}`;
   try {
     if (route === "GET /api/notes") return await board(env.DB);
+    if (route === "GET /api/meetings") return await takenTimes(env.DB);
     // anything missing closes the door instead of leaving it open
-    if (!env.SITE_URL || (env.ADMIN_PASSWORD ?? "").length < MIN_PASSWORD) return refuse(503, "The note board is not ready yet.");
-    if (route === "POST /api/notes") {
-      if (!env.TURNSTILE_SECRET || !env.RESEND_KEY || !env.MAIL_TO) return refuse(503, "The note board is not ready yet.");
-      return await leaveNote(request, env, later);
+    if (!env.SITE_URL || (env.ADMIN_PASSWORD ?? "").length < MIN_PASSWORD) return refuse(503, "This is not ready yet.");
+    if (route === "POST /api/notes" || route === "POST /api/meetings") {
+      if (!env.TURNSTILE_SECRET || !env.RESEND_KEY || !env.MAIL_TO) return refuse(503, "This is not ready yet.");
+      return await (route.endsWith("notes") ? leaveNote : requestMeeting)(request, env, later);
     }
     if (route === "POST /api/review/login") return await login(request, env);
     if (route === "POST /api/review/logout") return (await body(request, env)) ? json({ ok: true }, 200, cookie("", 0)) : refuse(400, "Could not log out.");
     if (route === "GET /api/review/notes" || route === "POST /api/review/notes") {
       if (!(await isZeynep(request, env))) return refuse(401, "Log in first.");
       return request.method === "GET" ? await review(env.DB) : await decide(request, env);
+    }
+    if (route === "GET /api/review/meetings" || route === "POST /api/review/meetings") {
+      if (!(await isZeynep(request, env))) return refuse(401, "Log in first.");
+      return request.method === "GET" ? await reviewMeetings(env.DB) : await decideMeeting(request, env);
     }
     return refuse(404, "There is no such address.");
   } catch (e) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { answerMail, bothTimes, calendarFile, type Meeting } from "@/lib/meetings";
 import { PAPERS, notesAreShared, type Note } from "@/lib/notes";
 
 type Lists = { waiting: Note[]; approved: Note[] };
@@ -14,18 +15,21 @@ const call = async (path: string, data?: unknown) => {
 };
 const OFFLINE = "Could not connect. Please try again in a moment.";
 
-/** Zeynep's page: approve or delete notes. The server checks the session on every call; this page itself holds nothing secret. */
+/** Zeynep's page: approve or delete notes, accept or decline meeting requests. The server checks the session on every call; this page itself holds nothing secret. */
 export default function Review() {
   const [lists, setLists] = useState<Lists | null>(null);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [view, setView] = useState<"loading" | "login" | "list">("loading");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  /** the note the mail was about */
+  /** the note or request the mail was about */
   const [asked, setAsked] = useState("");
 
   const load = useCallback(async () => {
     try {
-      const { status, body } = await call("notes");
+      const [{ status, body }, asks] = await Promise.all([call("notes"), call("meetings")]);
+      if (asks.status === 200) setMeetings(asks.body);
+      else if (asks.status !== 401) setError(asks.body.error);
       if (status === 200) setLists(body);
       else if (status !== 401) setError(body.error);
       setView(status === 200 ? "list" : "login");
@@ -42,12 +46,12 @@ export default function Review() {
     return () => window.removeEventListener("hashchange", read);
   }, [load]);
 
-  const act = async (id: string, action: "approve" | "delete") => {
+  const act = async (id: string, action: string, kind: "notes" | "meetings" = "notes") => {
     setBusy(id);
     setError("");
     try {
-      const { status, body } = await call("notes", { id, action });
-      if (status === 200) setLists(body);
+      const { status, body } = await call(kind, { id, action });
+      if (status === 200) (kind === "notes" ? setLists : setMeetings)(body);
       else {
         setError(body.error);
         if (status === 401) setView("login");
@@ -62,7 +66,7 @@ export default function Review() {
     <main className="h-dvh overflow-y-auto bg-[#f6f4f0] px-4 py-8 text-[#3b352e]">
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <header className="flex items-center justify-between gap-4">
-          <h1 className="font-note text-5xl leading-none">Note board</h1>
+          <h1 className="font-note text-5xl leading-none">Notes and meetings</h1>
           {view === "list" && (
             <button
               type="button"
@@ -70,6 +74,7 @@ export default function Review() {
               onClick={async () => {
                 await call("logout", {}).catch(() => {});
                 setLists(null);
+                setMeetings([]);
                 setView("login");
               }}
             >
@@ -82,7 +87,7 @@ export default function Review() {
         ) : (
           <>
             {error && <p role="alert" className="font-medium text-[#8f2424]">{error}</p>}
-            {view === "loading" && <p role="status">Loading notes…</p>}
+            {view === "loading" && <p role="status">Loading…</p>}
             {view === "login" && (
               <Login
                 onDone={() => {
@@ -93,7 +98,8 @@ export default function Review() {
             )}
             {view === "list" && lists && (
               <>
-                <Group title="Waiting for approval" empty="No notes are waiting." notes={lists.waiting} asked={asked}>
+                <Meetings all={meetings} asked={asked} busy={!!busy} act={(id, action) => act(id, action, "meetings")} />
+                <Group title="Notes waiting for approval" empty="No notes are waiting." notes={lists.waiting} asked={asked}>
                   {(n) => (
                     <>
                       <button type="button" disabled={!!busy} onClick={() => act(n.id, "delete")} className={QUIET}>Delete</button>
@@ -101,7 +107,7 @@ export default function Review() {
                     </>
                   )}
                 </Group>
-                <Group title="On the board" empty="No notes on the board yet." notes={lists.approved} asked={asked}>
+                <Group title="Notes on the board" empty="No notes on the board yet." notes={lists.approved} asked={asked}>
                   {(n) => <button type="button" disabled={!!busy} onClick={() => act(n.id, "delete")} className={QUIET}>Delete from board</button>}
                 </Group>
               </>
@@ -138,6 +144,53 @@ function Group({ title, empty, notes, asked, children }: { title: string; empty:
       </ul>
     </section>
   );
+}
+
+const HEADINGS = { waiting: "Meeting requests", accepted: "Accepted meetings", declined: "Declined requests" } as const;
+
+function Meetings({ all, asked, busy, act }: { all: Meeting[]; asked: string; busy: boolean; act: (id: string, action: "accept" | "decline" | "delete") => void }) {
+  const save = (m: Meeting) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([calendarFile(m)], { type: "text/calendar" }));
+    a.download = "meeting.ics";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  return (["waiting", "accepted", "declined"] as const).map((status) => {
+    const list = all.filter((m) => m.status === status);
+    if (!list.length && status !== "waiting") return null;
+    return (
+      <section key={status} className="flex flex-col gap-3">
+        <h2 className="text-lg font-medium">
+          {HEADINGS[status]} ({list.length})
+        </h2>
+        {!list.length && <p className="text-sm">No requests are waiting.</p>}
+        <ul className="flex flex-col gap-4">
+          {list.map((m) => (
+            <li
+              key={m.id}
+              ref={m.id === asked ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+              className={`flex flex-col gap-3 rounded-lg bg-white p-5 shadow-[0_4px_14px_rgba(59,53,46,0.14)] ${m.id === asked ? "outline-2 outline-offset-2 outline-[#3b352e]" : ""}`}
+            >
+              <p className="whitespace-pre-wrap font-medium">{bothTimes(m.at, m.zone)}</p>
+              <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.topic}</p>
+              <p className="text-sm [overflow-wrap:anywhere]">
+                {m.name}, {m.email}
+              </p>
+              {status !== "waiting" && <p className="text-sm">The visitor hears about this only when you send your answer.</p>}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" disabled={busy} onClick={() => act(m.id, "delete")} className={QUIET}>Delete</button>
+                {status !== "declined" && <button type="button" disabled={busy} onClick={() => act(m.id, "decline")} className={QUIET}>Decline</button>}
+                {status !== "accepted" && <button type="button" disabled={busy} onClick={() => act(m.id, "accept")} className={status === "waiting" ? MAIN : QUIET}>Accept</button>}
+                {status === "accepted" && <button type="button" onClick={() => save(m)} className={QUIET}>Add to my calendar</button>}
+                {status !== "waiting" && <a href={answerMail(m)} className={`${MAIN} inline-flex items-center`}>Write the answer</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  });
 }
 
 function Login({ onDone }: { onDone: () => void }) {
