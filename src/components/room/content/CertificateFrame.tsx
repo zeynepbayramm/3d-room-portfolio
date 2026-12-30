@@ -21,7 +21,7 @@ export default function CertificateFrame({ w, h, position, rotation }: { w: numb
   const items = useMemo(
     () => [
       ...portfolio.education.items,
-      ...(upright ? portfolio.achievements.items.map((n) => ({ kind: portfolio.achievements.title, title: n.title, institution: n.text, period: n.when, url: "" })) : []),
+      ...(upright ? portfolio.achievements.items.map((n) => ({ kind: portfolio.achievements.title, title: n.title, institution: n.text, period: n.when, gpa: "", url: "" })) : []),
     ],
     [upright],
   );
@@ -47,7 +47,8 @@ export default function CertificateFrame({ w, h, position, rotation }: { w: numb
       let y = drawText(g, item.title, pad, 188, tw, { size: 64 * (upright ? 1.08 : 1), weight: 400, family: SERIF, color: INK, align: "center", line: 1.18 }, 180);
       y = drawText(g, item.institution, pad, y + 24, tw, { size: 46 * k, weight: 400, family: SERIF, color: INK, align: "center" }, 156);
       const small = { size: 40 * k, weight: 400, family: SERIF, color: upright ? INK : "#4f4438", align: "center" as const };
-      drawText(g, item.period, pad, y + 14, tw, small, 70);
+      y = drawText(g, item.period, pad, y + 14, tw, small, 70);
+      if (item.gpa) drawText(g, item.gpa, pad, y + 10, tw, small, 70);
 
       const row = H - 176;
       if (item.url) {
@@ -84,7 +85,7 @@ export default function CertificateFrame({ w, h, position, rotation }: { w: numb
         draw={draw}
         active={active}
         title={title}
-        text={item ? [item.kind, item.title, item.institution, item.period] : []}
+        text={item ? [item.kind, item.title, item.institution, item.period, item.gpa ?? ""] : []}
       >
         {(map) => <PaperMaterial map={map} />}
       </Surface>

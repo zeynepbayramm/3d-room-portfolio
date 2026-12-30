@@ -52,7 +52,7 @@ export default function About({ tab, onTab: setTab }: { tab: AboutTab; onTab: (t
                   <section key={i} className="mac-card">
                     <small>{e.kind}</small>
                     <h4><Todo>{e.title}</Todo></h4>
-                    <p><Todo>{[e.institution, e.period].filter(Boolean).join("  ·  ")}</Todo></p>
+                    <p><Todo>{[e.institution, e.period, e.gpa].filter(Boolean).join("  ·  ")}</Todo></p>
                     {href && <a className="mac-button" href={href} target="_blank" rel="noopener noreferrer">View document ↗</a>}
                   </section>
                 );

@@ -45,7 +45,7 @@ This is the portfolio of **Zeynep Bayram**, a computer engineering graduate with
 | <img src="docs/images/tour-laptop.jpg" alt="The laptop with the Projects window open"> | <img src="docs/images/tour-about.jpg" alt="The pegboard with a short introduction and tool labels"> |
 | **💻 Laptop: projects and internships**<br>A small desktop with folders, windows and eight apps. | **📌 Pegboard: about me**<br>A short introduction, the tools I use and my volunteer work, pinned above the desk. |
 | <img src="docs/images/tour-education.jpg" alt="Two framed certificates on a shelf between plants"> | <img src="docs/images/tour-contact.jpg" alt="A phone on the desk that shows contact links"> |
-| **🎓 Picture frames: education**<br>My degree and certificates, with a grant and a mentoring event in the smaller frame. | **📱 Phone: contact**<br>E-mail, LinkedIn, GitHub and my CV. The links work, as they would on a phone. |
+| **🎓 Picture frames: education**<br>My degree with its grade average and my certificates, with a grant and a mentoring event in the smaller frame. | **📱 Phone: contact**<br>E-mail, LinkedIn, GitHub and my CV. The links work, as they would on a phone. |
 | <img src="docs/images/tour-notes.jpg" alt="An empty cork board with a paper that invites the first note"> | <img src="docs/images/tour-bed.jpg" alt="A bed with a teddy bear, pillows and a lamp"> |
 | **📝 Cork board: visitors' notes**<br>Choose a paper colour, write a few words and pin them up. | **🧸 Bed: the teddy bear**<br>There is nothing to read here. Click the bear, and it waves. |
 

@@ -39,6 +39,8 @@ export type EducationItem = {
   title: string;
   institution: string;
   period: string;
+  /** grade average, e.g. "GPA 3.29 / 4.00" */
+  gpa?: string;
   url: string;
 };
 
@@ -172,7 +174,7 @@ export const portfolio: Portfolio = {
   education: {
     title: "Education and Certifications",
     items: [
-      { kind: "Education", title: "B.Sc. in Computer Engineering", institution: "Manisa Celal Bayar University", period: "Aug 2022 – Jun 2026", url: "" },
+      { kind: "Education", title: "B.Sc. in Computer Engineering", institution: "Manisa Celal Bayar University", period: "Aug 2022 – Jun 2026", gpa: "GPA 3.29 / 4.00", url: "" },
       { kind: "Certificate", title: "Machine Learning Certificate", institution: "Miuul", period: "", url: "" },
       { kind: "Certificate", title: "Artificial Intelligence and Machine Learning Training", institution: "BTK Academy", period: "", url: "" },
       { kind: "Certificate", title: "Backend Application Development with Django", institution: "BTK Academy", period: "", url: "" },

@@ -72,7 +72,7 @@ export default function Terminal({ openApp, openProject, quit }: Props) {
       case "about":
         return [...about.paragraphs, ...about.notes.map((n) => [n.title, n.when, n.text].filter(Boolean).join(". "))].filter(Boolean);
       case "education":
-        return education.items.map((e) => [e.title, e.institution, e.period].filter(Boolean).join(", "));
+        return education.items.map((e) => [e.title, e.institution, e.period, e.gpa].filter(Boolean).join(", "));
       case "achievements":
         return achievements.items.map((n) => [n.title, n.when, n.text].filter(Boolean).join(". "));
       case "contact":
