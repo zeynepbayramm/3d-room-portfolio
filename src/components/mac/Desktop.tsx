@@ -73,6 +73,22 @@ export default function Desktop() {
   }, [active, top, searching]);
 
   const openApp = (app: AppId) => send({ do: "open", app, m });
+
+  // an app asked for from the room opens on arrival, or never when the visitor goes elsewhere
+  const wanted = useRef<AppId | null>(null);
+  useEffect(() => {
+    const want = (e: Event) => void (wanted.current = (e as CustomEvent<AppId>).detail);
+    window.addEventListener("mac:open", want);
+    return () => window.removeEventListener("mac:open", want);
+  }, []);
+  useEffect(() => {
+    if (place !== "monitor") wanted.current = null;
+    else if (active && wanted.current) {
+      send({ do: "open", app: wanted.current, m });
+      wanted.current = null;
+    }
+  }, [place, active, m]);
+
   const openProject = (i: number | null) => {
     setProject(i);
     openApp("projects");

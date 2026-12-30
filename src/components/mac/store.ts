@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { AppId } from "./icons";
 import { metricsFor, type Metrics } from "./metrics";
 
 /** Things both the picture on the laptop and the live desktop need to know. */
@@ -57,3 +58,6 @@ export const link: { el: HTMLElement | null; toDesktop: (x: number, y: number) =
   el: null,
   toDesktop: (x, y) => [x, y],
 };
+
+/** Asks the computer to open an app once the visitor has arrived in front of it. */
+export const openWhenThere = (app: AppId) => window.dispatchEvent(new CustomEvent("mac:open", { detail: app }));

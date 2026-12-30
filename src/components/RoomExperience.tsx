@@ -10,6 +10,7 @@ import ClickSigns from "./ClickSigns";
 import Desktop from "./mac/Desktop";
 import ScreenLink from "./mac/ScreenLink";
 import NoteDialog from "./NoteDialog";
+import MeetingNote from "./MeetingNote";
 import RoomMenu from "./RoomMenu";
 import Effects from "./room/Effects";
 import Scene from "./room/Scene";
@@ -105,6 +106,7 @@ export default function RoomExperience({ onProgress, onPainted }: Props) {
 
       <ClickSigns />
       <Desktop />
+      <MeetingNote />
       <RoomMenu />
       <NoteDialog />
     </div>
