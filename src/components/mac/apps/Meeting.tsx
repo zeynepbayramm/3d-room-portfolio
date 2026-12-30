@@ -10,26 +10,27 @@ import {
   isEmail,
   longTime,
   meetingsAreOnline,
-  nextOpenDay,
   requestMail,
   requestMeeting,
   shortTime,
   takenTimes,
-  timesOn,
   visitorZone,
   zeynepMail,
 } from "@/lib/meetings";
 
 export type Draft = { name: string; email: string; topic: string };
-type Props = { day: Date; onDay: (d: Date) => void; draft: Draft; onDraft: (d: Draft) => void; onBack: () => void };
+type Props = {
+  at: number;
+  draft: Draft;
+  onDraft: (d: Draft) => void;
+  /** `done` after the request is written or sent */
+  onBack: (done: boolean) => void;
+  /** someone else got this time meanwhile */
+  onTaken: (taken: number[], why: string) => void;
+};
 
-const DAY = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
-const beside = (d: Date, by: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + by);
-
-/** Asks Zeynep for a meeting: a day, an open time and what it is about. It stays a request until Zeynep accepts it. */
-export default function Meeting({ day, onDay, draft, onDraft, onBack }: Props) {
-  const [taken, setTaken] = useState<number[]>([]);
-  const [at, setAt] = useState<number | null>(null);
+/** Asks Zeynep for a meeting at the chosen time. It stays a request until Zeynep accepts it. */
+export default function Meeting({ at, draft, onDraft, onBack, onTaken }: Props) {
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -38,25 +39,10 @@ export default function Meeting({ day, onDay, draft, onDraft, onBack }: Props) {
   const [copied, setCopied] = useState("");
   const top = useRef<HTMLHeadingElement>(null);
   const zone = visitorZone();
-  const times = timesOn(day, taken);
-  const next = nextOpenDay(beside(day, 1), taken);
-  const before = (() => {
-    for (let i = 1; i <= MEETINGS.daysAhead && beside(day, 1 - i) > new Date(); i++) if (timesOn(beside(day, -i), taken).length) return beside(day, -i);
-    return null;
-  })();
-  const away = at !== null && shortTime(at, zone) !== shortTime(at, HOME_ZONE);
 
-  useEffect(() => {
-    void takenTimes().then(setTaken);
-  }, []);
   // keyboard and screen readers follow to the new view
   useEffect(() => top.current?.focus({ preventScroll: true }), [sent]);
 
-  const go = (d: Date | null) => {
-    if (!d) return;
-    setAt(null);
-    onDay(d);
-  };
   const set = (key: keyof Draft) => (e: { target: { value: string } }) => onDraft({ ...draft, [key]: e.target.value });
 
   const submit = async (e: FormEvent) => {
@@ -65,7 +51,6 @@ export default function Meeting({ day, onDay, draft, onDraft, onBack }: Props) {
     const name = draft.name.trim();
     const topic = draft.topic.trim();
     const email = draft.email.trim();
-    if (at === null) return setError("Please pick a time.");
     if (!name || !topic) return setError("Please fill in your name and what you would like to talk about.");
     if (meetingsAreOnline && !isEmail(email)) return setError("Please check your email address.");
     setError("");
@@ -82,13 +67,13 @@ export default function Meeting({ day, onDay, draft, onDraft, onBack }: Props) {
       onDraft({ ...draft, topic: "" });
       setSent({ at, ...mail });
     } catch (x) {
-      setError(x instanceof MeetingRefused ? x.message : "Your request could not be sent. Please try again in a moment.");
-      // a robot check works once, and the time may have been taken meanwhile
+      const why = x instanceof MeetingRefused ? x.message : "Your request could not be sent. Please try again in a moment.";
+      const now = await takenTimes();
+      if (now.includes(at)) return onTaken(now, why);
+      setError(why);
+      // a robot check works once
       setToken(null);
       setRound((n) => n + 1);
-      const now = await takenTimes();
-      setTaken(now);
-      if (now.includes(at)) setAt(null);
     }
     setBusy(false);
   };
@@ -124,7 +109,7 @@ export default function Meeting({ day, onDay, draft, onDraft, onBack }: Props) {
               <a className="mac-button" href={sent.href}>Open mail app</a>
             </>
           )}
-          <button type="button" className="mac-button" onClick={onBack}>Back to calendar</button>
+          <button type="button" className="mac-button" onClick={() => onBack(true)}>Back to calendar</button>
           <span role="status" className="mac-soft">{copied}</span>
         </div>
         {!meetingsAreOnline && <pre className="mac-card mac-letter">{sent.text}</pre>}
@@ -138,34 +123,20 @@ export default function Meeting({ day, onDay, draft, onDraft, onBack }: Props) {
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
         e.stopPropagation(); // back to the month instead of closing the window
-        onBack();
+        onBack(false);
       }}
     >
-      <div className="mac-tools">
-        <button type="button" className="mac-button" onClick={onBack}>‹ Calendar</button>
-        <strong aria-live="polite">{DAY.format(day)}</strong>
-        <button type="button" className="mac-button" aria-label="Previous open day" disabled={!before} onClick={() => go(before)}>‹</button>
-        <button type="button" className="mac-button" aria-label="Next open day" disabled={!next} onClick={() => go(next)}>›</button>
-      </div>
       <form className="mac-scroll mac-page mac-form" noValidate onSubmit={submit}>
-        <h3 ref={top} tabIndex={-1}>Request a meeting</h3>
-        <fieldset>
-          <legend>
-            {MEETINGS.minutes} minutes, {shortTime(0, zone) === shortTime(0, HOME_ZONE) ? "Istanbul time" : `in your time (${zone.replace(/_/g, " ")})`}
-          </legend>
-          {times.length ? (
-            <div className="mac-times">
-              {times.map((t) => (
-                <button key={t} type="button" className="mac-button" aria-pressed={t === at} onClick={() => { setAt(t); setError(""); }}>
-                  {shortTime(t)}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p>No open times on this day.</p>
-          )}
-          {away && <p className="mac-soft">For Zeynep: {longTime(at, HOME_ZONE)} (Istanbul)</p>}
-        </fieldset>
+        <div className="mac-when">
+          <div>
+            <h3 ref={top} tabIndex={-1}>{longTime(at, zone)}</h3>
+            <p className="mac-soft">
+              {MEETINGS.minutes} minutes with Zeynep
+              {shortTime(at, zone) !== shortTime(at, HOME_ZONE) && `, ${longTime(at, HOME_ZONE)} in Istanbul`}
+            </p>
+          </div>
+          <button type="button" className="mac-button" onClick={() => onBack(false)}>Change time</button>
+        </div>
         <label>
           Your name
           <input value={draft.name} onChange={set("name")} maxLength={MEETING_LIMITS.name} autoComplete="name" required />

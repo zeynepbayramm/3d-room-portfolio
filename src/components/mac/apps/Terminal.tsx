@@ -50,7 +50,7 @@ export default function Terminal({ openApp, openProject, quit }: Props) {
     switch (plain(cmd)) {
       case "meeting":
         openApp("calendar");
-        return ["In the calendar, choose “Request a meeting”."];
+        return ["Pick a day and a time in the calendar."];
       case "help":
         return HELP;
       case "projects":

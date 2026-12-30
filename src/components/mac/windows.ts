@@ -13,7 +13,7 @@ export const SIZES: Record<AppId, { w: number; h: number; minW: number; minH: nu
   about: { w: 600, h: 430, minW: 380, minH: 260 },
   notes: { w: 560, h: 380, minW: 380, minH: 240 },
   terminal: { w: 540, h: 340, minW: 320, minH: 200 },
-  calendar: { w: 450, h: 410, minW: 380, minH: 340 },
+  calendar: { w: 620, h: 410, minW: 520, minH: 330 },
   calculator: { w: 232, h: 356, minW: 232, minH: 356, fixed: true },
   settings: { w: 500, h: 360, minW: 380, minH: 280 },
 };
