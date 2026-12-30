@@ -84,9 +84,9 @@ The search in the menu bar finds apps, projects and internships, also by technol
 
 ### Asking for a meeting
 
-<img src="docs/images/meeting.jpg" alt="The calendar with its Request a meeting button, and the form with open times, a name and a topic" width="100%">
+<img src="docs/images/meeting.jpg" alt="The calendar with open days on the left and their times on the right, and the form that follows with a name and a topic" width="100%">
 
-Pick a day, choose one of the open 30-minute times and say what it is about. The calendar writes the request as an e-mail that you read and send yourself, so the site keeps nothing about you. If no mail program opens, the text can be copied.
+A pink note in the opening view leads straight to the calendar. Days with open times are tinted. Pick one, choose a 30-minute time beside it and say what it is about. The calendar writes the request as an e-mail that you read and send yourself, so the site keeps nothing about you. If no mail program opens, the text can be copied.
 
 - **It is a request, not a booking.** A meeting is set once I confirm it.
 - **Times are shown on your own clock.** Visitors in another time zone also see what the time is in Istanbul.
@@ -184,11 +184,11 @@ flowchart LR
 
 ### 6. Small objects that don't look like building blocks
 
-**Problem.** The first glasses and headphones were put together from rings, tubes and spheres. From the door they passed. Up close they looked like toys, because real objects change thickness, have rounded edges and touch what they lie on.
+**Problem.** The first glasses, headphones and phone were put together from rings, tubes and spheres. From the door they passed. Up close they looked like toys, because real objects change thickness, have rounded edges and touch what they lie on.
 
-**Solution.** One function pulls a rounded cross-section along a curve, and the section can change on the way. It makes the rims, the temples that widen behind the ear, the padded headband and the brass hook. Cushions and ear cups are turned like on a lathe. Frames this thin fall through the room's shadow map, so their contact shadow is painted from the lines where they touch the surface.
+**Solution.** One function pulls a rounded cross-section along a curve, and the section can change on the way. It makes the rims, the temples that widen behind the ear, the padded headband, the brass hook, and the phone's metal frame and bent stand. Cushions and ear cups are turned like on a lathe. Frames this thin fall through the room's shadow map, so their contact shadow is painted from the lines where they touch the surface.
 
-→ [`sweep.ts`](src/lib/sweep.ts), [`Glasses.tsx`](src/components/room/Glasses.tsx), [`Headphones.tsx`](src/components/room/Headphones.tsx), [`SoftShadow.tsx`](src/components/room/SoftShadow.tsx)
+→ [`sweep.ts`](src/lib/sweep.ts), [`Glasses.tsx`](src/components/room/Glasses.tsx), [`Headphones.tsx`](src/components/room/Headphones.tsx), [`Phone.tsx`](src/components/room/Phone.tsx), [`SoftShadow.tsx`](src/components/room/SoftShadow.tsx)
 
 ### 7. A detailed room that stays light
 
