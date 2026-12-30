@@ -18,9 +18,9 @@
 
 This is the portfolio of **Zeynep Bayram**, a computer engineering graduate with internships in Android, full-stack and AI development. It is a website, but it has no pages to scroll. You arrive in a bright bedroom with a study corner, and everything about me is on the things in it: projects on the laptop, internships in one of its apps, education in a picture frame, contact details on the phone.
 
-**What you can do here:** look around, click an object to glide over to it, open the apps on the laptop, download my CV, pin a note to the cork board, switch the room to night, and say hello to the teddy bear.
+**What you can do here:** look around, click an object to glide over to it, open the apps on the laptop, ask me for a meeting, download my CV, pin a note to the cork board, switch the room to night, and say hello to the teddy bear.
 
-- **Hiring?** Start with the laptop. Projects and internships are two clicks away.
+- **Hiring?** Start with the laptop. Projects and internships are two clicks away, and its calendar takes [meeting requests](#asking-for-a-meeting).
 - **Building something like this?** Go to [How it was built](#how-it-was-built). The hard parts are explained, with links to the code.
 
 ## Contents
@@ -76,10 +76,21 @@ The screen is not a picture. It is live HTML with windows you can move, resize, 
 | **About** | Introduction, education and contact in one window |
 | **Notes** | A notepad that stays in your own browser |
 | **Terminal** | Try `help`, `projects`, `open 1` or `theme dark` |
-| **Calendar**, **Calculator** | They work, keyboard included |
+| **Calendar** | Shows the month and takes meeting requests |
+| **Calculator** | Works with the mouse and the keyboard |
 | **Settings** | Light or dark windows, and four wallpapers |
 
 The search in the menu bar finds apps, projects and internships, also by technology.
+
+### Asking for a meeting
+
+<img src="docs/images/meeting.jpg" alt="The calendar with its Request a meeting button, and the form with open times, a name and a topic" width="100%">
+
+Pick a day, choose one of the open 30-minute times and say what it is about. The calendar writes the request as an e-mail that you read and send yourself, so the site keeps nothing about you. If no mail program opens, the text can be copied.
+
+- **It is a request, not a booking.** A meeting is set once I confirm it.
+- **Times are shown on your own clock.** Visitors in another time zone also see what the time is in Istanbul.
+- **The open hours are in one place**, at the top of [`meetingRules.ts`](src/lib/meetingRules.ts): weekdays, hours, length, notice and how far ahead.
 
 ## Moving around
 
@@ -118,7 +129,7 @@ flowchart LR
 | App | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | 3D | Three.js, React Three Fiber, drei, postprocessing |
 | Asset pipeline | glTF Transform, meshoptimizer, sharp |
-| Optional note server | Cloudflare Pages Functions, D1, Turnstile, Resend |
+| Optional server | Cloudflare Pages Functions, D1, Turnstile, Resend |
 
 ### From the first byte to the first click
 
@@ -171,7 +182,15 @@ flowchart LR
 
 → [`ClickSigns.tsx`](src/components/ClickSigns.tsx), [`SignTracker.tsx`](src/components/room/SignTracker.tsx), [`HoverCheck.tsx`](src/components/room/HoverCheck.tsx)
 
-### 6. A detailed room that stays light
+### 6. Small objects that don't look like building blocks
+
+**Problem.** The first glasses and headphones were put together from rings, tubes and spheres. From the door they passed. Up close they looked like toys, because real objects change thickness, have rounded edges and touch what they lie on.
+
+**Solution.** One function pulls a rounded cross-section along a curve, and the section can change on the way. It makes the rims, the temples that widen behind the ear, the padded headband and the brass hook. Cushions and ear cups are turned like on a lathe. Frames this thin fall through the room's shadow map, so their contact shadow is painted from the lines where they touch the surface.
+
+→ [`sweep.ts`](src/lib/sweep.ts), [`Glasses.tsx`](src/components/room/Glasses.tsx), [`Headphones.tsx`](src/components/room/Headphones.tsx), [`SoftShadow.tsx`](src/components/room/SoftShadow.tsx)
+
+### 7. A detailed room that stays light
 
 **Problem.** Fur, leaves, books and reflections are heavy to download and heavy to draw.
 
@@ -206,7 +225,7 @@ Add `?q=low` or `?q=high` to the address to force one of them. The settings are 
 </details>
 
 <details>
-<summary><b>How the optional server for shared notes works</b></summary>
+<summary><b>How the optional server for shared notes and meeting requests works</b></summary>
 
 <br>
 
@@ -223,7 +242,9 @@ flowchart LR
 
 The browser and the server share one set of rules. Network addresses are stored only in scrambled form. The link in the mail approves nothing by itself, because mail programs open links on their own.
 
-This part has been tested locally with stand-in services and is not online. Setup: [NOTES-SERVER.md](NOTES-SERVER.md). Code: [`notesApi.ts`](server/notesApi.ts), [`noteRules.ts`](src/lib/noteRules.ts).
+Meeting requests take the same road when the server is on: checked, saved, mailed to the owner, then accepted or declined on `/review`. Two meetings can't be accepted for the same time. The server never writes to visitors. An answer opens as a prepared e-mail that the owner reads and sends, so the form can't be used to send mail to strangers. Requests older than 30 days past their date are cleared out when the next one arrives.
+
+This part has been tested locally with stand-in services and is not online. Setup: [NOTES-SERVER.md](NOTES-SERVER.md). Code: [`notesApi.ts`](server/notesApi.ts), [`meetingsApi.ts`](server/meetingsApi.ts), [`common.ts`](server/common.ts).
 
 </details>
 
@@ -290,7 +311,7 @@ Everything the room says is in one file, [`src/content/portfolio.ts`](src/conten
 
 ```
 src/
-  app/                         pages: the room, and /review for the note server
+  app/                         pages: the room, and /review for the optional server
   components/
     room/                      furniture, lights, camera and screen effects
       content/                 what is written on the objects
@@ -300,7 +321,7 @@ src/
   config/                      layout, colours, rendering and camera stops
   content/portfolio.ts         all portfolio text
   lib/                         geometry, textures, camera path, shared state
-server/, functions/, migrations/   optional server for shared notes
+server/, functions/, migrations/   optional server for shared notes and meetings
 scripts/                       asset pipeline and drawing generator
 assets-src/                    original models and textures
 public/                        compressed files the site loads
