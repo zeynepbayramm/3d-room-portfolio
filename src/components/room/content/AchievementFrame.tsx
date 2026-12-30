@@ -22,9 +22,9 @@ export default function AchievementFrame({ w, h, position, rotation }: { w: numb
       g.strokeStyle = "#a88a55";
       g.lineWidth = 6;
       g.strokeRect(20, 20, W - 40, H - 40);
-      const pad = 56;
+      const pad = 88;
       const tw = W - pad * 2;
-      let y = drawText(g, title.toUpperCase(), pad, 56, tw, { size: 40, weight: 600, family: SERIF, color: "#80602a", align: "center", line: 1.2 }, 100) + 26;
+      let y = drawText(g, title.toUpperCase(), pad, 56, tw, { size: 34, weight: 400, family: SERIF, color: "#80602a", align: "center", line: 1.2 }, 100) + 26;
       const list = items.slice(0, 3);
       // a longer text gets more of the page
       const weight = (i: number) => 60 + list[i].title.length * 1.3 + list[i].when.length + list[i].text.length;
@@ -34,9 +34,9 @@ export default function AchievementFrame({ w, h, position, rotation }: { w: numb
         const end = y + (room * weight(i)) / total;
         g.fillStyle = "#cdb583";
         g.fillRect(W / 2 - 50, y, 100, 3);
-        y = drawText(g, item.title, pad, y + 20, tw, { size: 54, weight: 700, family: SERIF, color: INK, align: "center", line: 1.15 }, 126);
-        y = drawText(g, item.when, pad, y + 6, tw, { size: 40, weight: 600, family: SERIF, color: "#4f4438", align: "center" }, 56);
-        drawText(g, item.text, pad, y + 10, tw, { size: 46, weight: 600, family: SERIF, color: INK, align: "center", line: 1.25 }, end - y - 26);
+        y = drawText(g, item.title, pad, y + 20, tw, { size: 46, weight: 400, family: SERIF, color: INK, align: "center", line: 1.15 }, 126);
+        y = drawText(g, item.when, pad, y + 6, tw, { size: 36, weight: 400, family: SERIF, color: "#4f4438", align: "center" }, 56);
+        drawText(g, item.text, pad, y + 10, tw, { size: 40, weight: 400, family: SERIF, color: INK, align: "center", line: 1.25 }, end - y - 26);
         y = end;
       });
       return [];

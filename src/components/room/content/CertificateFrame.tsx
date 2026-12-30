@@ -41,31 +41,34 @@ export default function CertificateFrame({ w, h, position, rotation }: { w: numb
       if (!item) return out;
       const pad = 110;
       const tw = W - pad * 2;
-      drawText(g, item.kind.toUpperCase(), pad, 96, tw, { size: 46, weight: 600, family: SERIF, color: "#80602a", align: "center" });
-      let y = drawText(g, item.title, pad, 184, tw, { size: 74, weight: 700, family: SERIF, color: INK, align: "center", line: 1.18 }, 180);
-      y = drawText(g, item.institution, pad, y + 24, tw, { size: 56, weight: 600, family: SERIF, color: INK, align: "center" }, 140);
-      drawText(g, item.period, pad, y + 14, tw, { size: 48, weight: 600, family: SERIF, color: "#4f4438", align: "center" }, 66);
+      // the frame is much smaller on an upright phone, so the fine print grows there
+      const k = upright ? 1.22 : 1;
+      drawText(g, item.kind.toUpperCase(), pad, 104, tw, { size: 38 * k, weight: 400, family: SERIF, color: "#80602a", align: "center" });
+      let y = drawText(g, item.title, pad, 188, tw, { size: 64 * (upright ? 1.08 : 1), weight: 400, family: SERIF, color: INK, align: "center", line: 1.18 }, 180);
+      y = drawText(g, item.institution, pad, y + 24, tw, { size: 46 * k, weight: 400, family: SERIF, color: INK, align: "center" }, 156);
+      const small = { size: 40 * k, weight: 400, family: SERIF, color: upright ? INK : "#4f4438", align: "center" as const };
+      drawText(g, item.period, pad, y + 14, tw, small, 70);
 
       const row = H - 176;
       if (item.url) {
         const href = linkTarget(item.url);
-        const s = { size: 40, weight: 600, color: href ? "#3f6f97" : INK };
+        const s = { size: 36, weight: 500, color: href ? "#3f6f97" : INK };
         const label = href ? "View document" : item.url;
         const lw = Math.min(textWidth(g, label, s), 460);
-        drawText(g, label, pad, row + 13, 460, s, 56);
+        drawText(g, label, pad, row + 16, 460, s, 56);
         if (href) out.push({ x: pad - 16, y: row, w: lw + 32, h: 80, label, href });
       }
       if (items.length > 1) {
         const label = `Next ${(index % items.length) + 1}/${items.length} ›`;
-        const s = { size: 40, weight: 600, color: INK };
+        const s = { size: 36, weight: 500, color: INK };
         const bw = textWidth(g, label, s) + 52;
         roundRect(g, W - pad - bw, row, bw, 80, 40, "#f3ecdd", "#cdb583", 2);
-        drawText(g, label, W - pad - bw + 26, row + 13, bw, s);
+        drawText(g, label, W - pad - bw + 26, row + 16, bw, s);
         out.push({ x: W - pad - bw, y: row, w: bw, h: 80, label: "Next document", onSelect: () => setIndex((i) => (i + 1) % items.length) });
       }
       return out;
     },
-    [item, index, items.length],
+    [item, index, items.length, upright],
   );
 
   return (
