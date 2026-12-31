@@ -75,7 +75,7 @@ The screen is not a picture. It is live HTML with windows you can move, resize, 
 | **Experience** | Internships as a timeline |
 | **About** | Introduction, education and contact in one window |
 | **Notes** | A notepad that stays in your own browser |
-| **Terminal** | Try `help`, `projects`, `open 1` or `theme dark` |
+| **Terminal** | Try `help`, `projects`, `open 1`, `theme dark` or `meeting`, which opens the calendar |
 | **Calendar** | Shows the month and takes meeting requests |
 | **Calculator** | Works with the mouse and the keyboard |
 | **Settings** | Light or dark windows, and four wallpapers |
