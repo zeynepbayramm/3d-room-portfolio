@@ -51,7 +51,7 @@ export async function requestMeeting(request: Request, env: Env, later: (p: Prom
 
   await DB.prepare("DELETE FROM hits WHERE at < ?1").bind(Date.now() - DAY).run();
   await DB.prepare("DELETE FROM meetings WHERE at < ?1").bind(Date.now() - KEEP).run();
-  if (!(await allow(DB, `meeting:${await visitor(request, env.ADMIN_PASSWORD!)}`, MAX.perVisitor))) return refuse(429, "You have sent several requests today. Please try again tomorrow.");
+  if (!(await allow(DB, `meeting:${await visitor(request, env)}`, MAX.perVisitor))) return refuse(429, "You have sent several requests today. Please try again tomorrow.");
   if (!(await allow(DB, "meetings", MAX.perDay))) return refuse(429, "There are many requests today. Please try again tomorrow.");
 
   const id = crypto.randomUUID();

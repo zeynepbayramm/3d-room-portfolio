@@ -20,6 +20,8 @@ export type Env = {
   MAIL_TO?: string;
   /** sender on an own domain; without one Resend's shared address reaches the owner of the Resend account only */
   MAIL_FROM?: string;
+  /** secret shared with the relay on the public address (src/app/api/); only it may say who the visitor is */
+  RELAY_KEY?: string;
   /** other addresses of the two services, for trying things out locally */
   MAIL_API?: string;
   TURNSTILE_API?: string;
@@ -49,8 +51,15 @@ export async function same(a: string, b: string) {
   return (await sign(secret, a)) === (await sign(secret, b));
 }
 
+/** The visitor's network address. Requests from the public address arrive through the relay, which proves itself with the shared secret. */
+async function addressOf(request: Request, env: Env) {
+  const key = request.headers.get("x-relay-key");
+  if (key && env.RELAY_KEY && (await same(key, env.RELAY_KEY))) return request.headers.get("x-relay-visitor");
+  return request.headers.get("cf-connecting-ip");
+}
+
 /** The visitor's network address is kept only in scrambled form, and for a day at most. */
-export const visitor = async (request: Request, secret: string) => (await sign(secret, `ip:${request.headers.get("cf-connecting-ip") ?? "?"}`)).slice(0, 32);
+export const visitor = async (request: Request, env: Env) => (await sign(env.ADMIN_PASSWORD!, `ip:${(await addressOf(request, env)) ?? "?"}`)).slice(0, 32);
 
 /** Counts one request; false when there were too many already. One statement, so requests at the same moment cannot slip through. */
 export async function allow(db: Database, key: string, [limit, span]: readonly [number, number]) {
@@ -80,7 +89,7 @@ export async function body(request: Request, env: Env): Promise<Record<string, u
 export async function isHuman(token: unknown, request: Request, env: Env) {
   if (typeof token !== "string" || !token || token.length > 2048) return false;
   const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET!, response: token });
-  const ip = request.headers.get("cf-connecting-ip");
+  const ip = await addressOf(request, env);
   if (ip) form.set("remoteip", ip);
   try {
     const r = await fetch(env.TURNSTILE_API ?? "https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });

@@ -51,7 +51,7 @@ async function leaveNote(request: Request, env: Env, later: (p: Promise<unknown>
 
   const { DB } = env;
   await DB.prepare("DELETE FROM hits WHERE at < ?1").bind(Date.now() - DAY).run();
-  if (!(await allow(DB, `note:${await visitor(request, env.ADMIN_PASSWORD!)}`, MAX.notesPerVisitor))) return refuse(429, "You have left many notes in a short time. Try again in an hour.");
+  if (!(await allow(DB, `note:${await visitor(request, env)}`, MAX.notesPerVisitor))) return refuse(429, "You have left many notes in a short time. Try again in an hour.");
   if (!(await allow(DB, "notes", MAX.notesPerDay))) return refuse(429, "The board is very busy today. Try again tomorrow.");
 
   const id = crypto.randomUUID();
@@ -71,7 +71,7 @@ async function leaveNote(request: Request, env: Env, later: (p: Promise<unknown>
 async function login(request: Request, env: Env) {
   const data = await body(request, env);
   if (typeof data?.password !== "string") return refuse(400, "Could not log in.");
-  if (!(await allow(env.DB, `login:${await visitor(request, env.ADMIN_PASSWORD!)}`, MAX.loginsPerVisitor))) return refuse(429, "Too many attempts. Try again in 15 minutes.");
+  if (!(await allow(env.DB, `login:${await visitor(request, env)}`, MAX.loginsPerVisitor))) return refuse(429, "Too many attempts. Try again in 15 minutes.");
   if (!(await same(data.password, env.ADMIN_PASSWORD!))) return refuse(401, "Wrong password.");
   const until = String(Date.now() + SESSION);
   return json({ ok: true }, 200, cookie(`${until}.${await sign(env.ADMIN_PASSWORD!, `session:${until}`)}`, SESSION / 1000));

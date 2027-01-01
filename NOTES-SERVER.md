@@ -1,6 +1,6 @@
-# Taking the note board and meeting requests online
+# The note board and meeting requests online
 
-In a normal build (`npm run build`) notes stay in the visitor's own browser, and a meeting request from the laptop's calendar opens as an email that the visitor sends themselves. What follows is needed only when the site goes online with shared notes and requests that arrive by themselves.
+On your own computer (`npm run dev`, `npm run build`) notes stay in the visitor's own browser, and a meeting request from the laptop's calendar opens as an email that the visitor sends themselves. On the internet both go to a small server.
 
 Flow: a note is saved (waiting) → Zeynep gets a mail → logs in at `/review` with a password → **Approve** or **Delete** → an approved note appears on the board. The link in the mail only opens the page; it approves nothing by itself.
 
@@ -8,33 +8,37 @@ Meetings: a visitor picks a day and time in the calendar → the request is save
 
 The offered days and hours are in `MEETINGS` in `src/lib/meetingRules.ts`.
 
+## Where it runs
+- **Vercel** builds the site from this repository and serves it at `https://zeynepbayram.vercel.app`. Every push to `main` updates it.
+- **Cloudflare** runs the server and keeps the data (Pages project `portfolio-zey`). Its own address, `portfolio-zey.pages.dev`, does not open on some networks in Turkey, so it only redirects, and the site passes `/api/` on to it (`src/app/api/[...path]/route.ts`).
+
 ## Parts
 - `server/notesApi.ts`: the server side, with its limits in `MAX`
 - `server/meetingsApi.ts`: the same for meeting requests; `server/common.ts` holds what both use
 - `functions/api/[[path]].ts`: entry point for Cloudflare Pages
+- `hosting/cloudflare/`: what the Cloudflare address shows, only the redirect
 - `migrations/`: database tables (Cloudflare D1)
 - `src/app/review/`: the approval page
 - `src/lib/noteRules.ts`: the rules for a note, shared by browser and server; `src/lib/meetingRules.ts` the same for meetings
 
-## Setup
-1. A Pages project in a Cloudflare account: build command `npm run build`, output folder `out`.
-2. A D1 database named `zeynep-notes`; its id goes into `wrangler.jsonc`. Tables: `wrangler d1 migrations apply zeynep-notes --remote`.
-3. Turnstile (robot check): one widget for the site's address.
-4. A Resend account (mail). Without an own domain it can send only to the address of the Resend account, so open the account with the address that should receive the notices.
-5. Values for the Pages settings:
-
-| Name | What | Type |
+## Settings
+| Name | What | Where |
 | --- | --- | --- |
-| `NEXT_PUBLIC_NOTES` | `online` | plain, at build time |
-| `NEXT_PUBLIC_TURNSTILE_KEY` | Turnstile site key | plain, at build time |
-| `SITE_URL` | address of the site, `https://…` | plain |
-| `ADMIN_PASSWORD` | password of the approval page, at least 12 characters | secret |
-| `TURNSTILE_SECRET` | Turnstile secret key | secret |
-| `RESEND_KEY` | Resend key | secret |
-| `MAIL_TO` | address that receives the notices | secret |
-| `MAIL_FROM` | optional, a sender on an own domain | plain |
+| `SITE_URL` | address of the site, `https://…` | `wrangler.jsonc` |
+| `TURNSTILE_KEY` | public key of the robot check | `src/config/site.ts` |
+| `RELAY_KEY` | one random secret, the same at both hosts; it lets the server believe the site about who the visitor is, for the limits per visitor | Vercel and Cloudflare, secret |
+| `TURNSTILE_SECRET` | secret key of the robot check | Cloudflare, secret |
+| `RESEND_KEY` | Resend key (mail) | Cloudflare, secret |
+| `MAIL_TO` | address that receives the notices; without an own domain Resend can only write to the address of its account | Cloudflare, secret |
+| `ADMIN_PASSWORD` | password of the approval page, at least 12 characters | Cloudflare, secret |
+| `MAIL_FROM` | optional, a sender on an own domain | Cloudflare |
 
-Secret values are never written in the code or in this file. If one is missing, the server accepts no notes or requests. Changing the password ends all open sessions.
+Secret values are never written in the code or in this file. `node scripts/secrets.mjs` asks for `RESEND_KEY`, `MAIL_TO` and `ADMIN_PASSWORD` without showing them. If a needed one is missing, the server accepts no notes or requests. Changing the password ends all open sessions.
+
+## Changing the server
+Put the id of the database into `wrangler.jsonc`, then run `npx wrangler pages deploy --branch main`. New secret values also count only after this. New tables: `npx wrangler d1 migrations apply zeynep-notes --remote`.
+
+If the address of the site changes, change `SITE_URL`, both files in `hosting/cloudflare/` and the domain of the Turnstile widget.
 
 ## Trying it locally
-Trial values for the secrets go into `.dev.vars` (not shared). Build with `NEXT_PUBLIC_NOTES=online`, then run `npx wrangler d1 migrations apply zeynep-notes --local` and `npx wrangler pages dev`. `MAIL_API` and `TURNSTILE_API` can point to test servers in place of the two services.
+Trial values for the secrets go into `.dev.vars` (not shared), with `SITE_URL=http://localhost:3000`. Start the server with `npx wrangler d1 migrations apply zeynep-notes --local` and `npx wrangler pages dev`, then the site with `NEXT_PUBLIC_NOTES=online` and `RELAY_TO=http://localhost:8788`. `MAIL_API` and `TURNSTILE_API` can point to test servers in place of the two services.

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { TURNSTILE_KEY } from "@/config/site";
 
 type Turnstile = { render: (el: HTMLElement, o: Record<string, unknown>) => string; remove: (id: string) => void };
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-const KEY = process.env.NEXT_PUBLIC_TURNSTILE_KEY;
+const KEY = process.env.NEXT_PUBLIC_TURNSTILE_KEY ?? TURNSTILE_KEY;
 
 let script: Promise<Turnstile> | null = null;
 const load = () =>
