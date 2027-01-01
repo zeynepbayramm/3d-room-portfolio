@@ -98,7 +98,8 @@ export default function Meeting({ at, draft, onDraft, onBack, onTaken }: Props) 
                 type="button"
                 className="mac-button is-main"
                 onClick={() =>
-                  navigator.clipboard.writeText(sent.text).then(
+                  // browsers offer the clipboard on https and localhost only
+                  (navigator.clipboard?.writeText(sent.text) ?? Promise.reject()).then(
                     () => setCopied("Copied"),
                     () => setCopied("Please select the text below and copy it."),
                   )
@@ -151,6 +152,7 @@ export default function Meeting({ at, draft, onDraft, onBack, onTaken }: Props) 
           What would you like to talk about?
           <textarea rows={3} value={draft.topic} onChange={set("topic")} maxLength={MEETING_LIMITS.topic} required />
         </label>
+        {meetingsAreOnline && <p className="mac-soft">Zeynep uses your name and email only to answer this request. It is deleted 30 days after the date you picked.</p>}
         {meetingsAreOnline && <HumanCheck key={round} onToken={setToken} />}
         {error && <p role="alert" className="mac-error">{error}</p>}
         <button type="submit" className="mac-button is-main" disabled={busy}>

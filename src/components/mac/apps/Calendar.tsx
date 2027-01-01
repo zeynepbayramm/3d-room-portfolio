@@ -65,6 +65,8 @@ export default function Calendar({ today }: { today: Date }) {
   const cells = Math.ceil((lead + new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()) / 7) * 7;
   const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + MEETINGS.daysAhead);
   const times = timesOn(day, taken);
+  // compared on the chosen day: clocks change with the season, and did differently in the past
+  const noon = day.getTime() + 12 * 3_600_000;
   return (
     <div className="mac-cal mac-scroll">
       <section aria-label="Pick a day">
@@ -103,7 +105,7 @@ export default function Calendar({ today }: { today: Date }) {
       <section ref={list} aria-label="Pick a time">
         <h4 aria-live="polite">{DAY.format(day)}</h4>
         <p className="mac-soft">
-          Pick a time. {MEETINGS.minutes} minutes, {shortTime(0, zone) === shortTime(0, HOME_ZONE) ? "Istanbul time" : `in your time (${zone.replace(/_/g, " ")})`}.
+          Pick a time. {MEETINGS.minutes} minutes, {shortTime(noon, zone) === shortTime(noon, HOME_ZONE) ? "Istanbul time" : `in your time (${zone.replace(/_/g, " ")})`}.
         </p>
         {notice && <p role="alert" className="mac-error">{notice}</p>}
         <div className="mac-times">
