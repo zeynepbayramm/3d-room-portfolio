@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useProgress } from "@react-three/drei";
+import type { EffectComposer } from "postprocessing";
 import * as THREE from "three";
 import { EASE_OFF, TIERS, TONE, pickQuality, type Quality } from "@/config/render";
 import { leaveStop } from "@/lib/roomFocus";
@@ -18,7 +19,10 @@ import CameraRig from "./room/CameraRig";
 import HoverCheck from "./room/HoverCheck";
 import SignTracker from "./room/SignTracker";
 import Warmup from "./room/Warmup";
+import { preloadRoom } from "./room/preload";
 import FramePacer from "./room/FramePacer";
+
+preloadRoom();
 
 /** Tells the opening screen how much has arrived. Its own component, so that a new number does not redraw the room. */
 function ProgressReport({ onProgress }: { onProgress: (progress: number) => void }) {
@@ -65,9 +69,15 @@ type Props = {
 
 export default function RoomExperience({ onProgress, onPainted }: Props) {
   const [quality, setQuality] = useState<Quality>(pickQuality);
+  /** the reflections of the room are ready, and all furniture stands */
+  const [lit, setLit] = useState(false);
+  const [built, setBuilt] = useState(false);
+  const onLit = useCallback(() => setLit(true), []);
+  const onBuilt = useCallback(() => setBuilt(true), []);
   /** the scene may be drawn */
   const [compiled, setCompiled] = useState(false);
   const onCompiled = useCallback(() => setCompiled(true), []);
+  const composer = useRef<EffectComposer>(null);
   const tier = TIERS[quality];
   const onUnusable = useCallback(() => {
     if (!new URLSearchParams(window.location.search).has("q")) setQuality("low");
@@ -85,20 +95,22 @@ export default function RoomExperience({ onProgress, onPainted }: Props) {
         onCreated={({ gl, scene }) => {
           // reading compile logs makes the browser wait for each shader
           gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
+          // three.js asks this once; later, with work waiting on the graphics card, the page would stand still for the answer
+          gl.capabilities.getMaxAnisotropy();
           scene.background = new THREE.Color("#f6f4f0");
         }}
       >
         <Suspense fallback={null}>
-          <Scene quality={quality} />
+          <Scene quality={quality} onLit={onLit} onBuilt={onBuilt} />
           <FreezeShadows quality={quality} />
-          <Warmup offscreen={tier.effects} onDone={onCompiled} />
+          {lit && built && <Warmup composer={tier.effects ? composer : null} onDone={onCompiled} />}
           {compiled && <FramePacer onPainted={onPainted} onUnusable={onUnusable} />}
         </Suspense>
         <CameraRig />
         <HoverCheck />
         <SignTracker />
         <ScreenLink />
-        {tier.effects && <Effects />}
+        {tier.effects && <Effects ref={composer} />}
         <RendererTone effects={tier.effects} />
       </Canvas>
 

@@ -1,7 +1,9 @@
 "use client";
 
+import { use } from "react";
 import type { Quality } from "@/config/render";
 import { LAYOUT } from "@/config/room";
+import { cookShapes } from "@/lib/shapes/kitchen";
 import { Bed, Nightstand } from "./Bed";
 import { Console, Dresser, FloorPot, Slippers, WallArt } from "./Decor";
 import GLBProp from "./GLBProp";
@@ -13,12 +15,13 @@ import StaticRoom from "./StaticRoom";
 import { Bookshelf, LowShelf, WallShelves } from "./Shelving";
 import { Chair, Desk, Pegboard } from "./Workspace";
 
-export default function Scene({ quality = "high" }: { quality?: Quality }) {
+export default function Scene({ quality = "high", onLit, onBuilt }: { quality?: Quality; onLit?: () => void; onBuilt?: () => void }) {
+  use(cookShapes());
   const { windowPlant, dresser } = LAYOUT;
   return (
     <MaterialsProvider>
-      <Lighting quality={quality} />
-      <StaticRoom>
+      <Lighting quality={quality} onReady={onLit} />
+      <StaticRoom onBuilt={onBuilt}>
       <Shell quality={quality} />
       <Bed />
       <Nightstand />

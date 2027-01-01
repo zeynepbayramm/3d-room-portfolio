@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { useNightMix } from "@/lib/dayNight";
-import { peonies, vaseProfile } from "@/lib/peonies";
+import { vaseProfile } from "@/lib/peonies";
+import { shape } from "@/lib/shapes";
 import { withSurface } from "@/lib/surface";
 import { Mat } from "./materials";
 
@@ -12,9 +13,9 @@ const FINE = { fine: true };
 
 /** Pink peonies in a glass vase. */
 export default function Peonies({ position }: { position: [number, number, number] }) {
-  const { geo, vase, mat } = useMemo(
+  const geo = shape("peonies");
+  const { vase, mat } = useMemo(
     () => ({
-      geo: peonies(),
       vase: new THREE.LatheGeometry(new THREE.SplineCurve(vaseProfile.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(48), 40),
       mat: {
         green: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }),

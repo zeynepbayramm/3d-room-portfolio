@@ -37,6 +37,8 @@ export default function Floor({ quality }: { quality: Quality }) {
       base.call(m, s);
       patchSurface(s, SURFACE);
     };
+    // the reflector adds this while compiling; without it here, the second compile would not find the first one
+    m.defines = { ...m.defines, USE_UV: "" };
     m.customProgramCacheKey = () => "floor-reflector";
     m.needsUpdate = true;
   }, [reflective]);

@@ -3,7 +3,8 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { DOOR, HD, HW, H, LAYOUT, ROOM, WINDOW } from "@/config/room";
-import { curtainGeometry, makeBox } from "@/lib/geometry";
+import { makeBox } from "@/lib/geometry";
+import { shape } from "@/lib/shapes";
 import { paperLanternTexture, windowDayTexture, windowNightTexture } from "@/lib/canvasTextures";
 import { C } from "@/config/palette";
 import { NIGHT, type Quality } from "@/config/render";
@@ -87,8 +88,8 @@ function Curtain({ geometry, z }: { geometry: THREE.BufferGeometry; z: number })
 
 /** Floor, four walls (window + door openings), hidden ceiling, trim, window, door, curtains, rug. */
 export default function Shell({ quality }: { quality: Quality }) {
-  const curtain = useMemo(() => curtainGeometry(0.4, 2.46, { pleat: 0.075, depth: 0.026 }), []);
-  const curtain2 = useMemo(() => curtainGeometry(0.4, 2.46, { pleat: 0.075, depth: 0.026, seed: 9 }), []);
+  const curtain = shape("curtain");
+  const curtain2 = shape("curtainSecond");
 
   const winCx = (WINDOW.zMin + WINDOW.zMax) / 2;
   const winW = WINDOW.zMax - WINDOW.zMin;

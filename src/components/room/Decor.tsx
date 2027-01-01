@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { H, HD, HW, LAYOUT } from "@/config/room";
-import { makeBox, pillowGeometry } from "@/lib/geometry";
+import { makeBox } from "@/lib/geometry";
+import { shape } from "@/lib/shapes";
 import { artTexture, certificateTexture, type ArtKind } from "@/lib/canvasTextures";
 import { mulberry32, range } from "@/lib/random";
 import { Mat } from "./materials";
@@ -149,8 +150,8 @@ export function Dresser() {
 /** Low bench under the window: linen seat, two cushions, books and baskets underneath. */
 export function Console() {
   const { x, z, w, d, h } = LAYOUT.console;
-  const cushion = useMemo(() => pillowGeometry(0.36, 0.34, 0.13, { seed: 31, seg: 26, lumpy: 0.14 }), []);
-  const cushion2 = useMemo(() => pillowGeometry(0.3, 0.28, 0.12, { seed: 37, seg: 26, lumpy: 0.14 }), []);
+  const cushion = shape("cushion");
+  const cushion2 = shape("cushionSmall");
   return (
     <group position={[x, 0, z]} rotation={[0, Math.PI / 2, 0]}>
       <mesh geometry={makeBox(w, 0.03, d, { radius: 0.006, texSize: 0.8 })} position={[0, h - 0.075, 0]} castShadow receiveShadow>
@@ -181,7 +182,7 @@ export function Console() {
 
 /** Peg rail by the door with a canvas tote bag and a straw hat. */
 export function PegRail({ position }: { position: [number, number, number] }) {
-  const bag = useMemo(() => pillowGeometry(0.34, 0.36, 0.07, { seed: 41, seg: 24, pinch: 0.02, lumpy: 0.25 }), []);
+  const bag = shape("bag");
   return (
     <group position={position} rotation={[0, Math.PI, 0]}>
       <mesh geometry={makeBox(0.86, 0.07, 0.018, { radius: 0.005, texSize: 0.8 })} position={[0, 0, 0.009]} castShadow receiveShadow>
@@ -304,10 +305,10 @@ export function WallArt() {
         </mesh>
         <Books position={[-0.22, 0.016, 0]} length={0.36} maxH={0.2} minH={0.15} depth={0.15} seed={44} fill={0.95} />
         <Lamp variant="globe" position={[0.3, 0.016, 0]} scale={0.6} />
-        <TrailingPlant position={[-0.4, 0.016, 0.025]} pot={0.07} potH={0.1} strands={[0.34, 0.2, 0.46]} spread={1} crown={18} leafSize={0.075} seed={14} />
+        <TrailingPlant position={[-0.4, 0.016, 0.025]} plant="bedPlant" potH={0.1} />
       </group>
       {/* plant hanging from the ceiling beside the window */}
-      <TrailingPlant position={[-1.42, 1.86, 0.02]} pot={0.1} potH={0.13} cord={H - 1.87} strands={[0.55, 0.85, 0.4, 0.7, 0.95, 0.5, 0.75]} spread={Math.PI} crown={34} leafSize={0.092} seed={2} />
+      <TrailingPlant position={[-1.42, 1.86, 0.02]} plant="windowPlant" potH={0.13} cord={H - 1.87} />
     </group>
   );
 }

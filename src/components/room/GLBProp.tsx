@@ -13,9 +13,11 @@ type Props = {
   tint?: string;
 };
 
+export const modelFile = (name: string) => `/models/${name}/${name}.glb`;
+
 /** Loads a Poly Haven model (compressed with `npm run assets`), normalises it to a real-world height and sits it on y = 0. */
 export default function GLBProp({ name, height, position = [0, 0, 0], rotationY = 0, tint }: Props) {
-  const { scene } = useGLTF(`/models/${name}/${name}.glb`);
+  const { scene } = useGLTF(modelFile(name));
   const obj = useMemo(() => {
     const c = scene.clone(true);
     c.traverse((o) => {

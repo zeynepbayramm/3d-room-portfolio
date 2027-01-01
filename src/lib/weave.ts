@@ -3,9 +3,9 @@ import { makeNoise2D, mulberry32 } from "./random";
 
 /**
  * Procedural linen: a tiling normal map of over-under threads with uneven thickness.
- * Built once in the browser, so it adds nothing to the download.
+ * Built once in the browser, so it adds nothing to the download. These are the pixels; weaveNormalMap makes them a texture.
  */
-export function weaveNormalMap(size = 512, threads = 36, strength = 2.6) {
+export function weaveNormals(size = 512, threads = 36, strength = 2.6) {
   const rnd = mulberry32(73);
   const noise = makeNoise2D(5);
   const warp = Array.from({ length: threads }, () => 0.75 + rnd() * 0.5);
@@ -37,6 +37,10 @@ export function weaveNormalMap(size = 512, threads = 36, strength = 2.6) {
       data[k + 2] = (2 / l) * 127 + 128;
       data[k + 3] = 255;
     }
+  return { data, size };
+}
+
+export function weaveNormalMap({ data, size }: ReturnType<typeof weaveNormals>) {
   const t = new THREE.DataTexture(data, size, size);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.minFilter = THREE.LinearMipmapLinearFilter;

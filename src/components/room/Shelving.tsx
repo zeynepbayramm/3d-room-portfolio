@@ -56,7 +56,7 @@ export function Bookshelf() {
       <AchievementFrame w={0.185} h={0.24} position={[-0.2, tops[4] + 0.12, 0.1]} rotation={[-0.14, 0.2, 0]} />
       <GLBProp name="potted_plant_02" height={0.34} position={[0.33, tops[4], 0.02]} />
       {/* top */}
-      <TrailingPlant position={[-0.335, h, 0.075]} pot={0.082} potH={0.13} strands={[0.42, 0.95, 0.7, 0.3]} spread={1.1} crown={26} seed={3} />
+      <TrailingPlant position={[-0.335, h, 0.075]} plant="shelfPlant" potH={0.13} />
       <Basket position={[0.02, h, 0]} />
       <Frame w={0.2} h={0.26} kind="forest" seed={2} position={[0.55 - 0.3, h + 0.13, 0.04]} rotation={[-0.15, -0.2, 0]} color="#ffffff" />
     </group>
@@ -94,8 +94,8 @@ export function WallShelves() {
         <Books position={[-0.52, 0, 0]} length={0.42} seed={53} fill={0.92} maxH={0.22} minH={0.16} depth={0.17} lean />
         <GLBProp name="ceramic_vase_01" height={0.2} position={[0.06, 0, 0]} />
         <Books position={[0.2, 0, 0]} length={0.36} seed={54} fill={0.9} maxH={0.22} minH={0.16} depth={0.17} />
-        <TrailingPlant position={[-0.7, 0, 0.055]} pot={0.068} potH={0.1} strands={[0.3, 0.52, 0.24]} spread={0.9} crown={18} leafSize={0.072} seed={21} />
-        <TrailingPlant position={[0.7, 0, 0.055]} pot={0.068} potH={0.1} strands={[0.22, 0.62, 0.4]} spread={0.9} crown={18} leafSize={0.072} seed={22} />
+        <TrailingPlant position={[-0.7, 0, 0.055]} plant="wallPlantLeft" potH={0.1} />
+        <TrailingPlant position={[0.7, 0, 0.055]} plant="wallPlantRight" potH={0.1} />
       </Shelf>
     </group>
   );

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { inPortions } from "./portions";
 
 /**
  * Joins the furniture into a few big meshes, one per material, so a frame needs
@@ -88,7 +89,10 @@ function join(meshes: Mesh[], bakeColor: boolean) {
   return out;
 }
 
-/** Adds the joined meshes to `into` and hides the originals. Returns the undo. */
+/**
+ * Adds the joined meshes to `into` and hides the originals, a few at a time.
+ * `done` tells whether it got to the end, `undo` takes everything back, also halfway.
+ */
 export function joinStatic(root: THREE.Object3D, into: THREE.Object3D) {
   root.updateWorldMatrix(true, true);
   const groups = new Map<string, Mesh[]>();
@@ -108,11 +112,12 @@ export function joinStatic(root: THREE.Object3D, into: THREE.Object3D) {
   const made: Mesh[] = [];
   const paints: THREE.Material[] = [];
   const hidden: THREE.Object3D[] = [];
-  for (const [key, meshes] of groups) {
+  let wanted = true;
+  const joinGroup = ([key, meshes]: [string, Mesh[]]) => {
     const fine = key.endsWith("true");
     if (meshes.length === 1) {
       if (fine) fineOnly.push(meshes[0]);
-      continue;
+      return;
     }
     const plain = key.startsWith("plain:");
     let material = meshes[0].material;
@@ -133,10 +138,14 @@ export function joinStatic(root: THREE.Object3D, into: THREE.Object3D) {
       o.layers.disableAll();
       hidden.push(o);
     }
-  }
-  for (const o of fineOnly) o.layers.set(FINE);
+  };
+  const done = inPortions(groups, joinGroup, () => wanted).then(() => {
+    if (wanted) for (const o of fineOnly) o.layers.set(FINE);
+    return wanted;
+  });
 
-  return () => {
+  const undo = () => {
+    wanted = false;
     for (const m of made) {
       into.remove(m);
       m.geometry.dispose();
@@ -144,4 +153,5 @@ export function joinStatic(root: THREE.Object3D, into: THREE.Object3D) {
     for (const m of paints) m.dispose();
     for (const o of [...hidden, ...fineOnly]) o.layers.set(0);
   };
+  return { done, undo };
 }

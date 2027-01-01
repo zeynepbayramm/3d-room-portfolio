@@ -76,8 +76,16 @@ function tuftGeometry() {
   return g;
 }
 
-export type Pelt = { matrices: THREE.Matrix4[]; colors: THREE.Color[] };
-const pelt = (): Pelt => ({ matrices: [], colors: [] });
+/** One matrix (16 numbers) and one colour (3) per curl, as an instanced mesh wants them. */
+export type Pelt = { matrices: Float32Array<ArrayBuffer>; colors: Float32Array<ArrayBuffer> };
+type Curls = { matrices: THREE.Matrix4[]; colors: THREE.Color[] };
+const curls = (): Curls => ({ matrices: [], colors: [] });
+function flat({ matrices, colors }: Curls): Pelt {
+  const out = { matrices: new Float32Array(matrices.length * 16), colors: new Float32Array(colors.length * 3) };
+  matrices.forEach((m, i) => m.toArray(out.matrices, i * 16));
+  colors.forEach((c, i) => c.toArray(out.colors, i * 3));
+  return out;
+}
 
 /** Stuffed body plus thousands of short curls. Generated, nothing to download. */
 export function teddyBear() {
@@ -87,7 +95,7 @@ export function teddyBear() {
   const bodies = solids.map((s) => ({ geometry: new THREE.SphereGeometry(1, 28, 20).applyMatrix4(s.m), fur: s.fur, arm: !!s.arm }));
 
   // the waving arm has its own fur, and what it covers at rest is furred too
-  const fur = { still: pelt(), arm: pelt() };
+  const fur = { still: curls(), arm: curls() };
   const u = new THREE.Vector3();
   const p = new THREE.Vector3();
   const q = new THREE.Vector3();
@@ -131,7 +139,7 @@ export function teddyBear() {
       [x[i], x[j]] = [x[j], x[i]];
       [c[i], c[j]] = [c[j], c[i]];
     }
-  return { bodies, tuft: tuftGeometry(), fur };
+  return { bodies, tuft: tuftGeometry(), fur: { still: flat(fur.still), arm: flat(fur.arm) } };
 }
 
 /** Half of a tied ribbon: narrow at the knot, full at the end, with gathers. */

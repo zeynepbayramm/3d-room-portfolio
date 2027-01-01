@@ -3,7 +3,9 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { LAYOUT, HD } from "@/config/room";
-import { drapedCloth, makeBox, pillowGeometry } from "@/lib/geometry";
+import { makeBox } from "@/lib/geometry";
+import { shape } from "@/lib/shapes";
+import { MATTRESS_W } from "@/lib/shapes/recipes";
 import { plaidTexture } from "@/lib/canvasTextures";
 import { withSurface } from "@/lib/surface";
 import { Mat, useMats } from "./materials";
@@ -13,7 +15,7 @@ import LightTouch from "./LightTouch";
 
 export function Bed() {
   const { x: bx } = LAYOUT.bed;
-  const mw = 1.5; // mattress width
+  const mw = MATTRESS_W; // mattress width
   const headZ = -HD + 0.035; // headboard centre
   const mz0 = -HD + 0.07; // mattress head edge
   const mTop = 0.52;
@@ -27,25 +29,8 @@ export function Bed() {
     return withSurface(new THREE.MeshStandardMaterial({ map, normalMap: cotton.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1, side: THREE.DoubleSide }), { rim: 0.15, rimPower: 2.5 });
   }, [cotton]);
 
-  const duvet = useMemo(
-    () => drapedCloth({ topW: mw, topL: 1.62, dropL: 0.3, dropR: 0.3, dropFoot: 0.28, dropHead: 0, edgeR: 0.07, wrinkle: 0.022, seed: 4, texSize: 0.62 }),
-    []
-  );
-  const sherpa = useMemo(
-    () => drapedCloth({ topW: mw, topL: 0.62, dropL: 0.26, dropR: 0.26, dropFoot: 0, dropHead: 0, edgeR: 0.06, wrinkle: 0.02, folds: 0.025, seed: 8, texSize: 0.45 }),
-    []
-  );
-  const knit = useMemo(
-    () => drapedCloth({ topW: mw, topL: 0.34, dropL: 0.2, dropR: 0.22, dropFoot: 0, dropHead: 0, edgeR: 0.07, wrinkle: 0.012, folds: 0.02, seed: 12, texSize: 0.4 }),
-    []
-  );
-  const foldBack = useMemo(
-    () => drapedCloth({ topW: mw, topL: 0.24, dropL: 0.29, dropR: 0.29, dropFoot: 0, dropHead: 0, edgeR: 0.08, wrinkle: 0.012, seed: 4, segZ: 30, texSize: 1 }),
-    []
-  );
-  const pillowBig = useMemo(() => pillowGeometry(0.66, 0.42, 0.18, { seed: 2, seg: 30, lumpy: 0.16 }), []);
-  const pillowMid = useMemo(() => pillowGeometry(0.5, 0.36, 0.15, { seed: 6, seg: 28, lumpy: 0.14 }), []);
-  const pillowSmall = useMemo(() => pillowGeometry(0.44, 0.3, 0.13, { seed: 9, seg: 28, lumpy: 0.14 }), []);
+  const [duvet, sherpa, knit, foldBack] = [shape("duvet"), shape("sherpa"), shape("knit"), shape("foldBack")];
+  const [pillowBig, pillowMid, pillowSmall] = [shape("pillowBig"), shape("pillowMid"), shape("pillowSmall")];
 
   return (
     <group>

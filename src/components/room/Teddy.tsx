@@ -6,7 +6,8 @@ import * as THREE from "three";
 import { ginghamTexture } from "@/lib/canvasTextures";
 import { withSurface } from "@/lib/surface";
 import { keepDrawing, lessMotion } from "@/lib/activity";
-import { bowLoop, bowTail, inMetres, SHOULDER, teddyBear, type Pelt } from "@/lib/teddy";
+import { shape } from "@/lib/shapes";
+import { bowLoop, bowTail, inMetres, SHOULDER, type Pelt } from "@/lib/teddy";
 import HitBox from "./HitBox";
 import { Mat } from "./materials";
 
@@ -23,21 +24,20 @@ const smooth = (a: number, b: number, t: number) => THREE.MathUtils.smoothstep(t
 
 function Fur({ pelt, tuft, material }: { pelt: Pelt; tuft: THREE.BufferGeometry; material: THREE.Material }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const total = pelt.matrices.length / 16;
   useLayoutEffect(() => {
     const mesh = ref.current!;
-    pelt.matrices.forEach((x, i) => mesh.setMatrixAt(i, x));
-    pelt.colors.forEach((c, i) => mesh.setColorAt(i, c));
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor!.needsUpdate = true;
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(pelt.matrices, 16);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(pelt.colors, 3);
     mesh.computeBoundingSphere();
   }, [pelt]);
   // from across the room the curls are smaller than a pixel: a thinner coat looks the same
   useFrame(({ camera }) => {
     const mesh = ref.current!;
     const away = camera.position.distanceTo(at.setFromMatrixPosition(mesh.matrixWorld));
-    mesh.count = Math.round(pelt.matrices.length * THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(away, NEAR, FAR), NEAR, FAR, 1, THIN));
+    mesh.count = Math.round(total * THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(away, NEAR, FAR), NEAR, FAR, 1, THIN));
   });
-  return <instancedMesh ref={ref} args={[tuft, material, pelt.matrices.length]} receiveShadow />;
+  return <instancedMesh ref={ref} args={[tuft, material, total]} receiveShadow />;
 }
 
 /** Curly caramel teddy with a gingham bow, sitting with its legs out. Origin = seat, faces +z, about 0.48 m tall. Waves when clicked. */
@@ -45,7 +45,7 @@ export default function Teddy({ position, rotation = [0, 0, 0], scale = 1 }: { p
   const arm = useRef<THREE.Group>(null);
   /** seconds into the greeting; null = at rest */
   const greeting = useRef<number | null>(null);
-  const bear = useMemo(() => teddyBear(), []);
+  const bear = shape("teddy");
   const bow = useMemo(() => ({ loops: [bowLoop(-1), bowLoop(1)], tails: [bowTail(-1), bowTail(1, 0.03, 0.074)], knot: inMetres(new THREE.SphereGeometry(1, 18, 14), 0.075, 0.036), band: inMetres(new THREE.TorusGeometry(0.102, 0.009, 8, 48), 0.64, 0.056) }), []);
   const m = useMemo(() => {
     const map = ginghamTexture().clone();

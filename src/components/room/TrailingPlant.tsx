@@ -1,16 +1,18 @@
 "use client";
 
 import { useMemo } from "react";
-import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { usePictures } from "@/lib/pictures";
 import { Mat } from "./materials";
-import { trailingPlant, type TrailingPlantOpts } from "@/lib/trailingPlant";
+import { shape } from "@/lib/shapes";
+import { PLANTS, type PlantName } from "@/lib/shapes/recipes";
 
-type Props = Omit<TrailingPlantOpts, "rim"> & {
+export const LEAF_FILES = ["/textures/vine_leaf/leaves.webp", "/textures/vine_leaf/leaves_nor_gl.webp"];
+
+type Props = {
+  plant: PlantName;
   position: [number, number, number];
   rotationY?: number;
-  /** pot top radius */
-  pot?: number;
   potH?: number;
   /** hang the pot on cords reaching this height above its base */
   cord?: number;
@@ -20,20 +22,19 @@ type Props = Omit<TrailingPlantOpts, "rim"> & {
  * Hanging plant with leaves cut from the same scanned plant as the realistic potted ones.
  * Origin = underside of the pot, front = +z. Two draw calls for all the greenery.
  */
-export default function TrailingPlant({ position, rotationY = 0, pot = 0.075, potH = 0.12, cord, strands, spread, crown, leafSize, seed }: Props) {
-  const [map, normalMap] = useTexture(["/textures/vine_leaf/leaves.webp", "/textures/vine_leaf/leaves_nor_gl.webp"]);
+export default function TrailingPlant({ position, rotationY = 0, plant: name, potH = 0.12, cord }: Props) {
+  const [map, normalMap] = usePictures(LEAF_FILES);
   const mat = useMemo(() => {
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
-    map.needsUpdate = true;
+    // one picture for all plants, set up by the first
+    if (map.colorSpace !== THREE.SRGBColorSpace) {
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 8;
+      map.needsUpdate = true;
+    }
     return new THREE.MeshStandardMaterial({ map, normalMap, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.5, normalScale: new THREE.Vector2(0.8, 0.8) });
   }, [map, normalMap]);
-  const key = strands.join();
-  const plant = useMemo(
-    () => trailingPlant({ rim: pot, strands, spread, crown, leafSize, seed }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pot, key, spread, crown, leafSize, seed]
-  );
+  const plant = shape(name);
+  const pot = PLANTS[name].rim;
   const potGeo = useMemo(() => {
     const r = pot;
     const pts = [[0, 0], [r * 0.66, 0], [r * 0.74, 0.006], [r * 0.93, potH * 0.7], [r, potH - 0.006], [r - 0.002, potH], [r - 0.008, potH], [r * 0.9, potH - 0.018], [0, potH - 0.018]];

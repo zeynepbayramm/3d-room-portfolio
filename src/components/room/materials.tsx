@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { C, OAK_TINT } from "@/config/palette";
 import { LIGHT, NIGHT } from "@/config/render";
 import { useNightMix } from "@/lib/dayNight";
+import { shape } from "@/lib/shapes";
 import { withSurface } from "@/lib/surface";
 import { weaveNormalMap } from "@/lib/weave";
 import { usePBR } from "./pbr";
@@ -20,7 +21,7 @@ function useCreateMaterials() {
   const fleece = usePBR("knitted_fleece", 1, 0, false);
   const teddy = usePBR("curly_teddy_natural", 1, 0, false);
   const linen = useMemo(() => {
-    const normalMap = weaveNormalMap();
+    const normalMap = weaveNormalMap(shape("weave"));
     normalMap.repeat.set(1 / 0.16, 1 / 0.16); // threads about 4 mm apart
     return { normalMap };
   }, []);

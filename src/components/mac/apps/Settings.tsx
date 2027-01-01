@@ -1,13 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cookShapes } from "@/lib/shapes/kitchen";
 import { setDesktop, useDesktop } from "../store";
 import { WALLPAPERS, wallpaper } from "../wallpapers";
 
 export function Paper({ id, w, h, className }: { id: string; w: number; h: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    ref.current?.getContext("2d")?.drawImage(wallpaper(id), 0, 0, w, h);
+    let alive = true;
+    // while the page loads, the first picture is still being painted in the background
+    void cookShapes().then(() => alive && ref.current?.getContext("2d")?.drawImage(wallpaper(id), 0, 0, w, h));
+    return () => {
+      alive = false;
+    };
   }, [id, w, h]);
   return <canvas ref={ref} width={w} height={h} className={className} aria-hidden="true" />;
 }

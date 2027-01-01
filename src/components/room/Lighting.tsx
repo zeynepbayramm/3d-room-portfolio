@@ -2,11 +2,11 @@
 
 import { useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { LIGHT, NIGHT, TIERS, type Quality } from "@/config/render";
 import { WINDOW } from "@/config/room";
 import { stepNight, useNightMix } from "@/lib/dayNight";
+import StudioLight from "./StudioLight";
 
 const winZ = (WINDOW.zMin + WINDOW.zMax) / 2;
 
@@ -20,7 +20,7 @@ const TINT = {
 };
 
 /** Daylight from the window, a soft ceiling lantern and a white studio environment for reflections. */
-export default function Lighting({ quality }: { quality: Quality }) {
+export default function Lighting({ quality, onReady }: { quality: Quality; onReady?: () => void }) {
   const t = TIERS[quality];
   const scene = useThree((s) => s.scene);
   const sky = useRef<THREE.HemisphereLight>(null);
@@ -79,12 +79,7 @@ export default function Lighting({ quality }: { quality: Quality }) {
         shadow-normalBias={0.02}
         shadow-radius={9}
       />
-      <Environment resolution={128} frames={1} environmentIntensity={LIGHT.environment}>
-        <color attach="background" args={["#d9d6d1"]} />
-        <Lightformer form="rect" intensity={5} color={LIGHT.window.color} position={[-5, 1, 1]} scale={[4, 4, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.6} color={LIGHT.sky.top} position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[8, 8, 1]} />
-        <Lightformer form="circle" intensity={3} color={LIGHT.lamp.color} position={[4, 0.5, -3]} scale={1.2} target={[0, 0, 0]} />
-      </Environment>
+      <StudioLight onReady={onReady} />
     </>
   );
 }
