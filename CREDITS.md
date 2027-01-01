@@ -36,3 +36,11 @@ These assets come from [Poly Haven](https://polyhaven.com) and are released unde
 ## Font
 
 [Caveat](https://github.com/googlefonts/caveat), Copyright 2014 The Caveat Project Authors, under the SIL Open Font License 1.1. The licence text is in `public/fonts/caveat-LICENSE.txt`.
+
+## Icons
+
+The menu icons in `src/components/menuIcons.ts` come from the [Solar icon set](https://www.figma.com/community/file/1166831539721848736) (linear) by 480 Design, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: thinner lines, recoloured. The site carries the same credit in `public/credits.txt`; please keep it if you reuse the icons.
+
+## Project pictures
+
+The pictures in `public/content/` are not covered by the MIT licence; see [LICENSE.md](public/content/LICENSE.md). The characters and artwork visible in the Rick and Morty App screenshots belong to their owners. That app is an unofficial fan project.
