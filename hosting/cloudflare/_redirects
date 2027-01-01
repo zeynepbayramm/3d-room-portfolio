@@ -1,2 +1,2 @@
 # the site itself lives at the public address; only /api/ is answered here
-/* https://zeynepbayram.vercel.app/:splat 302
+/* https://zeynepbayram-portfolio.vercel.app/:splat 302

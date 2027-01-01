@@ -9,7 +9,7 @@ Meetings: a visitor picks a day and time in the calendar → the request is save
 The offered days and hours are in `MEETINGS` in `src/lib/meetingRules.ts`.
 
 ## Where it runs
-- **Vercel** builds the site from this repository and serves it at `https://zeynepbayram.vercel.app`. Every push to `main` updates it.
+- **Vercel** builds the site from this repository and serves it at `https://zeynepbayram-portfolio.vercel.app`. Every push to `main` updates it.
 - **Cloudflare** runs the server and keeps the data (Pages project `portfolio-zey`). Its own address, `portfolio-zey.pages.dev`, does not open on some networks in Turkey, so it only redirects, and the site passes `/api/` on to it (`src/app/api/[...path]/route.ts`).
 
 ## Parts
