@@ -92,7 +92,7 @@ Each page starts with what the project does and for whom, then shows one technic
 
 <img src="docs/images/meeting.jpg" alt="The calendar with open days on the left and their times on the right, and the form that follows with a name and a topic" width="100%">
 
-A pink note in the opening view leads straight to the calendar. Days with open times are tinted. Pick one, choose a 30-minute time beside it and say what it is about. The calendar writes the request as an e-mail that you read and send yourself, so the site keeps nothing about you. If no mail program opens, the text can be copied.
+A pink note in the opening view leads straight to the calendar. Days with open times are tinted. Pick one, choose a 30-minute time beside it and say what it is about. With the optional server, the request goes straight to me. Without it, the calendar writes an e-mail that you read and send yourself, and if no mail program opens, the text can be copied.
 
 - **It is a request, not a booking.** A meeting is set once I confirm it.
 - **Times are shown on your own clock.** Visitors in another time zone also see what the time is in Istanbul.
@@ -248,16 +248,14 @@ By default, a note stays in the visitor's own browser, and the site needs no ser
 
 ```mermaid
 flowchart LR
-  form["Visitor writes a note"] --> check["Server checks it<br/>rules, limits, robot test"]
-  check --> wait["Saved, not public"]
-  wait --> mail["Mail to the owner"]
-  mail --> review["/review page<br/>with password"]
-  review --> board["Shown on the board"]
+  form["Note or meeting request"] --> check["Server checks it<br/>rules, limits, robot test"]
+  check --> saved["Saved in the database"]
+  saved --> mail["Mail to the owner"]
 ```
 
-The browser and the server share one set of rules. Network addresses are stored only in scrambled form. The link in the mail approves nothing by itself, because mail programs open links on their own.
+The browser and the server share one set of rules. Network addresses are stored only in scrambled form, and for a day at most.
 
-Meeting requests take the same road when the server is on: checked, saved, mailed to the owner, then accepted or declined on `/review`. Two meetings can't be accepted for the same time. The server never writes to visitors. An answer opens as a prepared e-mail that the owner reads and sends, so the form can't be used to send mail to strangers. Requests older than 30 days past their date are cleared out when the next one arrives.
+The owner accepts or declines a meeting request on a page of their own. Two meetings can't be accepted for the same time. The server never writes to visitors. An answer opens as a prepared e-mail that the owner reads and sends, so the form can't be used to send mail to strangers. Requests older than 30 days past their date are cleared out when the next one arrives.
 
 This part has been tested locally with stand-in services and is not online. Setup: [NOTES-SERVER.md](NOTES-SERVER.md). Code: [`notesApi.ts`](server/notesApi.ts), [`meetingsApi.ts`](server/meetingsApi.ts), [`common.ts`](server/common.ts).
 
@@ -326,7 +324,7 @@ Everything the room says is in one file, [`src/content/portfolio.ts`](src/conten
 
 ```
 src/
-  app/                         pages: the room, and /review for the optional server
+  app/                         pages: the room, and the owner's page for the optional server
   components/
     room/                      furniture, lights, camera and screen effects
       content/                 what is written on the objects
