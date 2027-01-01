@@ -13,13 +13,24 @@ export type Project = {
   summary: string;
   year: string;
   role: string;
-  /** up to five */
+  /** five or so read best; longer lists wrap */
   tech: string[];
   /** two or three sentences: the problem, your part, the outcome */
   detail: string;
   liveUrl: string;
   codeUrl: string;
   image: string;
+  /** upright phone screenshot beside the title, never cropped */
+  cover?: string;
+  /** drawing that explains the project, right after the text */
+  diagram?: { src: string; alt: string; width: number; height: number };
+  /** the main result or technical detail, in its own box */
+  highlight?: { title: string; text: string };
+  features?: string[];
+  /** pictures shown in full below the text; width and height in pixels */
+  gallery?: { src: string; caption: string; width: number; height: number }[];
+  /** small print under the link */
+  note?: string;
 };
 
 export type ExperienceItem = {
@@ -68,38 +79,117 @@ export const portfolio: Portfolio = {
     title: "Projects",
     items: [
       {
+        name: "Hoopsie",
+        summary: "An Android app for cross stitch on a phone or tablet.",
+        year: "",
+        role: "",
+        tech: ["Kotlin", "Jetpack Compose", "Material 3", "MVVM", "Coroutines", "Room", "DataStore", "Hilt", "Robolectric"],
+        detail: "Pick one of 100 patterns or start with a blank cloth, and stitch it one little x at a time. Any design can then become a printable chart for real fabric and thread.",
+        liveUrl: "",
+        codeUrl: "https://github.com/zeynepbayramm/hoopsie-app",
+        image: "",
+        cover: "/content/hoopsie/stitching.webp",
+        highlight: {
+          title: "Technical highlight",
+          text: "One cross is about ten lines, and a pattern can have thousands. So the app draws the stitch once per thread color, stamps that picture wherever it is needed, and only draws the part of the cloth that is on the screen.",
+        },
+        features: ["Drag with one finger to stitch, zoom with two", "A journey with 100 levels and four ways to play", "Your own designs, with a mirror mode", "Every stitch is saved, finished pieces go to a journal", "Works offline and collects no data"],
+        gallery: [
+          { src: "/content/hoopsie/journey.webp", caption: "The next two levels are always open", width: 415, height: 900 },
+          { src: "/content/hoopsie/patterns.webp", caption: "All patterns on one board", width: 415, height: 900 },
+          { src: "/content/hoopsie/chart.webp", caption: "The chart for real fabric: sizes and threads on page one, the grid on page two", width: 1472, height: 1038 },
+        ],
+        note: "DMC is a trademark of its owner. Hoopsie is not affiliated with DMC.",
+      },
+      {
+        name: "Rick and Morty App",
+        summary: "An Android app for exploring Rick and Morty characters.",
+        year: "",
+        role: "",
+        tech: ["Kotlin", "Jetpack Compose", "Material 3", "MVVM", "Coroutines/Flow", "Retrofit", "Coil", "Firebase Authentication", "Cloud Firestore", "Crashlytics", "JUnit"],
+        detail: "Each one appears on a card that flips in 3D when tapped, and users can create an account to keep their favorites and profile.",
+        liveUrl: "",
+        codeUrl: "https://github.com/zeynepbayramm/RickAndMortyApp",
+        image: "",
+        cover: "/content/rick-and-morty-app/characters.webp",
+        highlight: {
+          title: "Technical highlight",
+          text: "Search does not send a request for every letter. It waits 500 ms after typing stops and cancels the running request when the text changes, so a late response can never overwrite newer results. Unit tests cover this behavior.",
+        },
+        features: ["Character search and pagination", "Cards that flip in 3D", "Sign-in with e-mail or Google", "Favorites saved to the account", "Profile and avatar selection"],
+        gallery: [
+          { src: "/content/rick-and-morty-app/home.webp", caption: "Where the app starts", width: 422, height: 890 },
+          { src: "/content/rick-and-morty-app/characters.webp", caption: "Search and browse characters", width: 422, height: 890 },
+          { src: "/content/rick-and-morty-app/card-details.webp", caption: "Tap a card to see its back", width: 422, height: 890 },
+          { src: "/content/rick-and-morty-app/favorites.webp", caption: "Favorites, saved to the account", width: 422, height: 890 },
+          { src: "/content/rick-and-morty-app/profile.webp", caption: "The user’s profile", width: 422, height: 890 },
+          { src: "/content/rick-and-morty-app/edit-profile.webp", caption: "Choose a name and an avatar", width: 422, height: 890 },
+        ],
+        note: "This is an unofficial fan project.",
+      },
+      {
+        name: "DocQuorum",
+        summary: "A local AI app that extracts data from invoices and application forms and checks every value against the document text.",
+        year: "",
+        role: "",
+        tech: ["Python", "Ollama", "LiteLLM", "ChromaDB", "Streamlit", "Tesseract"],
+        detail: "I used it to measure whether three agents are more reliable than one.",
+        liveUrl: "",
+        codeUrl: "https://github.com/zeynepbayramm/docquorum",
+        image: "",
+        highlight: {
+          title: "Key finding",
+          text: "On 30 synthetic documents, one good model (F1 0.989) matched the three-agent system (0.987-0.993) in about a quarter of the time.",
+        },
+        features: ["Reads PDFs, scans and photos", "Human review screen", "Q&A that cites its sources", "Quiz mode", "SQL reports"],
+        diagram: {
+          src: "/content/docquorum/how-it-works.webp",
+          alt: "Three agents read an invoice number. Agents A and B find KS-2026-4294, agent C says it is not in the document. The number is looked up in the text, where it is printed, so agent C was wrong. A person checks what is still uncertain.",
+          width: 1280,
+          height: 1328,
+        },
+        gallery: [
+          { src: "/content/docquorum/result.webp", caption: "One model alone compared with the three agents", width: 1280, height: 652 },
+        ],
+      },
+      {
         name: "Pawmate",
         summary: "An AI-powered pet care mobile application.",
         year: "",
         role: "",
         tech: ["Machine Learning", "CNN", "TensorFlow", "Flutter", "Firebase"],
         detail:
-          "A mobile application we are building because pets are often adopted without knowing their needs and then abandoned. A CNN model recognizes the dog breed in an uploaded photo, and the app provides personalized care recommendations based on user lifestyle data. The project won a TÜBİTAK 2209-A research grant (2025, first call). Still in development.",
+          "We are building it because pets are often adopted without knowing their needs and then abandoned. The project won a TÜBİTAK 2209-A research grant (2025, first call). Still in development.",
         liveUrl: "",
         codeUrl: "",
         image: "",
-      },
-      {
-        name: "Smart Calculator",
-        summary: "A calculator that processes typed input and drawn expressions.",
-        year: "",
-        role: "",
-        tech: ["Python"],
-        detail: "It corrects mistakes in the input and uses AI-assisted visual interpretation to read expressions drawn by hand.",
-        liveUrl: "",
-        codeUrl: "",
-        image: "",
+        highlight: {
+          title: "How it works",
+          text: "The user uploads a photo of a dog and a CNN model recognizes the breed. The app then combines the breed with what the user says about their lifestyle and provides personalized care recommendations.",
+        },
+        features: ["Dog breed recognition from a photo", "Care recommendations based on user lifestyle data"],
       },
       {
         name: "Memory Game",
-        summary: "A command-line memory game.",
-        year: "",
-        role: "",
-        tech: ["C"],
-        detail: "Developed with randomized card generation, dynamic memory allocation, pointer-based game state, and multiround scoring.",
+        summary: "An electronic game that tests short-term memory, built on a PIC16F877A microcontroller.",
+        year: "2025",
+        role: "Interdisciplinary team project",
+        tech: ["C", "PIC16F877A", "Proteus", "16x2 LCD", "Breadboard prototyping"],
+        detail:
+          "Five numbers appear on the LCD one after another, each with an LED in its own color. Then one number comes back, and the player presses the button of the color that belonged to it. Our team brought together computer and electrical-electronics engineering students. With a teammate, I wrote the code, tested it in simulation and fixed the bugs.",
         liveUrl: "",
         codeUrl: "",
         image: "",
+        highlight: {
+          title: "Technical highlight",
+          text: "On the real circuit, the numbers and colors changed at a speed that was hard to follow. We adjusted the delays in the code after testing on the hardware, which made the game clear and playable.",
+        },
+        features: ["Random number and color pairs", "20 points for a correct answer, minus 5 for a wrong one", "Buzzer for wrong answers", "Final score on the LCD"],
+        gallery: [
+          { src: "/content/memory-game/playing.webp", caption: "The LCD shows the color the player chose (“seçilen” is Turkish for “chosen”)", width: 1156, height: 867 },
+          { src: "/content/memory-game/breadboard.webp", caption: "The circuit on the breadboard", width: 1200, height: 783 },
+          { src: "/content/memory-game/circuit.webp", caption: "The circuit in the Proteus simulation", width: 1170, height: 822 },
+        ],
       },
     ],
   },

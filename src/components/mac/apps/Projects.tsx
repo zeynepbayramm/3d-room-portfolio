@@ -9,7 +9,7 @@ const { title, items } = portfolio.projects;
 
 function Links({ project }: { project: Project }) {
   if (!project.liveUrl && !project.codeUrl) return null;
-  const links: [string, string][] = [["View project", project.liveUrl], ["View code", project.codeUrl]];
+  const links: [string, string][] = [["View project", project.liveUrl], ["View on GitHub", project.codeUrl]];
   return (
     <p className="mac-links">
       {links.map(([label, value]) => {
@@ -36,12 +36,41 @@ function Detail({ project }: { project: Project }) {
     <article className="mac-page">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {project.image && <img className="mac-shot" src={project.image} alt={`Screenshot of ${project.name}`} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {project.cover && <img className="mac-cover" src={project.cover} alt={`Screenshot of ${project.name}`} />}
       <h3><Todo>{project.name}</Todo></h3>
       <p className="mac-lead"><Todo>{project.summary}</Todo></p>
       {facts && <p className="mac-soft"><Todo>{facts}</Todo></p>}
       {project.detail && <p><Todo>{project.detail}</Todo></p>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {project.diagram && <img className="mac-diagram" src={project.diagram.src} alt={project.diagram.alt} width={project.diagram.width} height={project.diagram.height} />}
+      {project.highlight && (
+        <section className="mac-card">
+          <h4>{project.highlight.title}</h4>
+          <p><Todo>{project.highlight.text}</Todo></p>
+        </section>
+      )}
+      {project.features && (
+        <>
+          <h4>Features</h4>
+          <ul className="mac-list">{project.features.map((f) => <li key={f}><Todo>{f}</Todo></li>)}</ul>
+          <h4>Technologies</h4>
+        </>
+      )}
       {tech.length > 0 && <ul className="mac-chips">{tech.map((t, i) => <li key={i}><Todo>{t}</Todo></li>)}</ul>}
       <Links project={project} />
+      {project.note && <p className="mac-soft"><small>{project.note}</small></p>}
+      {project.gallery && (
+        <div className="mac-gallery">
+          {project.gallery.map((p) => (
+            <figure key={p.src} className={p.height > p.width * 1.6 ? "is-phone" : undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" />
+              <figcaption className="mac-soft">{p.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
     </article>
   );
 }
@@ -52,7 +81,7 @@ export default function Projects({ open, onOpen }: { open: number | null; onOpen
   const project = open === null ? undefined : items[open];
   return (
     <div className="mac-split">
-      <nav className="mac-side" aria-label="Folders">
+      <nav className="mac-side is-folders" aria-label="Folders">
         <button type="button" aria-current={open === null ? "true" : undefined} onClick={() => onOpen(null)}>
           All projects
         </button>

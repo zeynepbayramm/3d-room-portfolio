@@ -20,7 +20,7 @@ export default function Search({ today, openApp, openProject, openAbout, onClose
     ...APPS.map((a) => ({ name: a.name, words: a.name, icon: appIcon(a.id, today), run: () => openApp(a.id) })),
     ...portfolio.experience.items.map((e) => ({ name: [e.company, e.role].filter(Boolean).join(", "), words: [e.role, e.company, e.place, ...e.tech].join(" "), icon: appIcon("experience", today), run: () => openApp("experience") })),
     ...portfolio.achievements.items.map((n) => ({ name: n.title, words: `${n.title} ${n.text}`, icon: appIcon("about", today), run: () => openAbout("education") })),
-    ...portfolio.projects.items.map((p, i) => ({ name: p.name, words: [p.name, p.summary, ...p.tech].join(" "), icon: folderIcon(i), run: () => openProject(i) })),
+    ...portfolio.projects.items.map((p, i) => ({ name: p.name, words: [p.name, p.summary, ...p.tech, ...(p.features ?? [])].join(" "), icon: folderIcon(i), run: () => openProject(i) })),
   ]
     .filter((r) => q && plain(r.words).includes(q))
     .slice(0, 8);
