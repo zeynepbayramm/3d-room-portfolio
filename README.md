@@ -4,6 +4,8 @@
 
 **An interactive 3D room portfolio you walk into instead of scroll through.**
 
+### [Walk in: zeynepbayram-portfolio.vercel.app](https://zeynepbayram-portfolio.vercel.app)
+
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-1f1f1f?style=flat&logo=nextdotjs)
 ![React 19](https://img.shields.io/badge/React-19-4f9fbf?style=flat&logo=react&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-0.187-3b352e?style=flat&logo=threedotjs)
@@ -92,7 +94,7 @@ Each page starts with what the project does and for whom, then shows one technic
 
 <img src="docs/images/meeting.jpg" alt="The calendar with open days on the left and their times on the right, and the form that follows with a name and a topic" width="100%">
 
-A pink note in the opening view leads straight to the calendar. Days with open times are tinted. Pick one, choose a 30-minute time beside it and say what it is about. With the optional server, the request goes straight to me. Without it, the calendar writes an e-mail that you read and send yourself, and if no mail program opens, the text can be copied.
+A pink note in the opening view leads straight to the calendar. Days with open times are tinted. Pick one, choose a 30-minute time beside it and say what it is about. On the live site, the request goes straight to me. In a local copy, which runs without a server, the calendar writes an e-mail that you send yourself.
 
 - **It is a request, not a booking.** A meeting is set once I confirm it.
 - **Times are shown on your own clock.** Visitors in another time zone also see what the time is in Istanbul.
@@ -135,7 +137,8 @@ flowchart LR
 | App | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | 3D | Three.js, React Three Fiber, drei, postprocessing |
 | Asset pipeline | glTF Transform, meshoptimizer, sharp |
-| Optional server | Cloudflare Pages Functions, D1, Turnstile, Resend |
+| Hosting | Vercel |
+| Server for notes and meetings | Cloudflare Pages Functions, D1, Turnstile, Resend |
 
 ### From the first byte to the first click
 
@@ -240,11 +243,11 @@ Add `?q=low` or `?q=high` to the address to force one of them. The settings are 
 </details>
 
 <details>
-<summary><b>How the optional server for shared notes and meeting requests works</b></summary>
+<summary><b>How the server for notes and meeting requests works</b></summary>
 
 <br>
 
-By default, a note stays in the visitor's own browser, and the site needs no server. Shared notes can be switched on at build time:
+The live site has a small server on Cloudflare. A local copy needs none: notes stay in the browser there. The server can also be switched on for another host at build time.
 
 ```mermaid
 flowchart LR
@@ -253,11 +256,11 @@ flowchart LR
   saved --> mail["Mail to the owner"]
 ```
 
-The browser and the server share one set of rules. Network addresses are stored only in scrambled form, and for a day at most.
+The browser and the server share one set of rules. Network addresses are stored only in scrambled form, and and entries older than a day are cleared when the next note or request arrives.
 
 The owner accepts or declines a meeting request on a page of their own. Two meetings can't be accepted for the same time. The server never writes to visitors. An answer opens as a prepared e-mail that the owner reads and sends, so the form can't be used to send mail to strangers. Requests older than 30 days past their date are cleared out when the next one arrives.
 
-This part has been tested locally with stand-in services and is not online. Setup: [NOTES-SERVER.md](NOTES-SERVER.md). Code: [`notesApi.ts`](server/notesApi.ts), [`meetingsApi.ts`](server/meetingsApi.ts), [`common.ts`](server/common.ts).
+The site on Vercel passes these requests on, so visitors only ever talk to one address. Setup: [NOTES-SERVER.md](NOTES-SERVER.md). Code: [`notesApi.ts`](server/notesApi.ts), [`meetingsApi.ts`](server/meetingsApi.ts), [`common.ts`](server/common.ts).
 
 </details>
 
@@ -324,7 +327,7 @@ Everything the room says is in one file, [`src/content/portfolio.ts`](src/conten
 
 ```
 src/
-  app/                         pages: the room, and the owner's page for the optional server
+  app/                         pages: the room, and the owner's page, and the relay to the server
   components/
     room/                      furniture, lights, camera and screen effects
       content/                 what is written on the objects
@@ -334,7 +337,7 @@ src/
   config/                      layout, colours, rendering and camera stops
   content/portfolio.ts         all portfolio text
   lib/                         geometry, textures, camera path, shared state
-server/, functions/, migrations/   optional server for shared notes and meetings
+server/, functions/, migrations/   server for notes and meeting requests
 scripts/                       asset pipeline and drawing generator
 assets-src/                    original models and textures
 public/                        compressed files the site loads
@@ -345,9 +348,8 @@ docs/images/                   pictures in this README
 
 ## Status and next steps
 
-The room is complete and runs locally. It is not online yet.
+The room is complete and [online](https://zeynepbayram-portfolio.vercel.app).
 
-- [ ] Put the site online and add the link here
 - [ ] Add dates and links to the certificates
 - [ ] Try it on real phones and on slower computers
 
