@@ -82,6 +82,12 @@ The screen is not a picture. It is live HTML with windows you can move, resize, 
 
 The search in the menu bar finds apps, projects and internships, also by technology.
 
+### Reading about a project
+
+<img src="docs/images/project-pages.jpg" alt="Two project pages: Hoopsie with a phone screenshot, and DocQuorum with a drawing that explains how it works" width="100%">
+
+Each page starts with what the project does and for whom, then shows one technical decision or result worth talking about. Features, technologies, pictures and the link to the code follow.
+
 ### Asking for a meeting
 
 <img src="docs/images/meeting.jpg" alt="The calendar with open days on the left and their times on the right, and the form that follows with a name and a topic" width="100%">
@@ -204,7 +210,7 @@ flowchart LR
 
 | Measured | Result |
 | --- | --- |
-| First visit, everything included | 6.1 MB (production build, local server) |
+| First visit, everything included | 6.2 MB (production build, local server) |
 | From opening the page to seeing the room | 3.2 to 3.4 s, down from 5.0 s (same laptop, local server) |
 | Camera movement at high quality | about 67 frames per second (one Windows laptop, plugged in) |
 
