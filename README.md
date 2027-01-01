@@ -59,9 +59,9 @@ The switches on the wall and the bedside lamp turn day into evening. The sun fad
 
 ### While you wait
 
-A teddy loses its balloon, leaps after it and catches it. The loop has no visible start or end, so it suits a short wait and a long one.
+A hand-drawn peony opens from its bud and then sways a little. It is small and quiet on purpose, so it suits a short wait and a long one.
 
-<img src="docs/images/opening.gif" alt="Opening animation: a hand-drawn teddy chases its balloon" width="340">
+<img src="docs/images/opening.gif" alt="Opening animation: a hand-drawn pink peony opens above the word loading" width="340">
 
 ## The laptop
 
@@ -71,7 +71,7 @@ The screen is not a picture. It is live HTML with windows you can move, resize, 
 
 | App | What it does |
 | --- | --- |
-| **Projects** | A folder for each project, with its technologies and what I did |
+| **Projects** | A folder for each project: what it does, how it works, pictures and, where it is public, the code |
 | **Experience** | Internships as a timeline |
 | **About** | Introduction, education and contact in one window |
 | **Notes** | A notepad that stays in your own browser |
@@ -133,8 +133,8 @@ flowchart LR
 
 ### From the first byte to the first click
 
-1. **The page arrives with the teddy already in it.** The opening screen is HTML and CSS, so it shows before any script has loaded.
-2. **The room loads behind it.** Models, textures and the 3D code come in, and the furniture is merged into a few large meshes.
+1. **The page arrives with the peony already in it.** The opening screen is HTML and CSS, so it shows before any script has loaded.
+2. **The room loads behind it.** Models, textures and the 3D code come in, while background workers build the heavy shapes. The furniture is merged into a few large meshes.
 3. **Shaders are compiled in advance**, so the first camera move doesn't stutter.
 4. **The curtain opens once the room has really been drawn**, while the camera walks in from the door.
 5. **You click the laptop.** The click changes one shared value, the current place. The camera plans a way around the furniture and glides there, and the live desktop fades in over the screen.
@@ -205,9 +205,18 @@ flowchart LR
 | Measured | Result |
 | --- | --- |
 | First visit, everything included | 6.1 MB (production build, local server) |
+| From opening the page to seeing the room | 3.2 to 3.4 s, down from 5.0 s (same laptop, local server) |
 | Camera movement at high quality | about 67 frames per second (one Windows laptop, plugged in) |
 
 → [`teddy.ts`](src/lib/teddy.ts), [`batch.ts`](src/lib/batch.ts), [`FramePacer.tsx`](src/components/room/FramePacer.tsx), [`optimize-assets.mjs`](scripts/optimize-assets.mjs)
+
+### 8. Loading a room without freezing the page
+
+**Problem.** Writing shapes instead of downloading them has a price: thousands of curls and petals have to be calculated on the visitor's computer. Done on the page itself, that work stopped the opening animation for seconds.
+
+**Solution.** Each heavy shape is a recipe that up to three background workers cook while the rest is still downloading. The page itself only does what it has to, in small portions with pauses between them: it puts up the furniture, compiles the shaders and sends the textures to the graphics card. If a browser refuses workers, the page cooks the shapes itself and the room still opens.
+
+→ [`recipes.ts`](src/lib/shapes/recipes.ts), [`kitchen.ts`](src/lib/shapes/kitchen.ts), [`portions.ts`](src/lib/portions.ts), [`Warmup.tsx`](src/components/room/Warmup.tsx)
 
 <details>
 <summary><b>What computers and phones each get</b></summary>
@@ -261,7 +270,7 @@ This part has been tested locally with stand-in services and is not online. Setu
 - Every place can be reached with the keyboard, and focus gets the same frame as the mouse.
 - Clickable things in the 3D scene have real buttons with names for screen readers.
 - The laptop, the menus and the note form are HTML, with labelled windows and controls.
-- With reduced motion, the camera goes straight to its place without the glide, motion blur is off, and the opening teddy stands still.
+- With reduced motion, the camera goes straight to its place without the glide, motion blur is off, and the opening peony stands still.
 
 ## Getting started
 
@@ -317,7 +326,7 @@ src/
       content/                 what is written on the objects
     mac/                       the laptop's desktop
       apps/                    its eight apps
-    openingTeddy/              the hand-drawn loading animation
+    peony/                     the hand-drawn loading animation
   config/                      layout, colours, rendering and camera stops
   content/portfolio.ts         all portfolio text
   lib/                         geometry, textures, camera path, shared state
@@ -335,7 +344,6 @@ docs/images/                   pictures in this README
 The room is complete and runs locally. It is not online yet.
 
 - [ ] Put the site online and add the link here
-- [ ] Add links and screenshots to the projects
 - [ ] Add dates and links to the certificates
 - [ ] Try it on real phones and on slower computers
 
@@ -347,9 +355,9 @@ You are welcome to learn from this project and to build your own room with its c
 
 For articles and papers, GitHub's "Cite this repository" button gives a ready-made reference from [CITATION.cff](CITATION.cff).
 
-**Licence.** The code is under the [MIT licence](LICENSE), which asks you to keep the copyright notice. It does not cover my CV, the personal texts in `src/content/`, my name and likeness, or pictures that show them. Please replace those with your own.
+**Licence.** The code is under the [MIT licence](LICENSE), which asks you to keep the copyright notice. It does not cover my CV, the personal texts in `src/content/`, the project pictures in `public/content/`, or my name and likeness. Please replace those with your own.
 
-**Models, textures and font.** The 3D models and textures are CC0 assets from [Poly Haven](https://polyhaven.com), and the handwriting font is Caveat, under the SIL Open Font License. Every author is listed in [CREDITS.md](CREDITS.md).
+**Models, textures and font.** The 3D models and textures are CC0 assets from [Poly Haven](https://polyhaven.com), the handwriting font is Caveat, under the SIL Open Font License, and the menu icons are from the Solar set by 480 Design, under CC BY 4.0. Every author is listed in [CREDITS.md](CREDITS.md).
 
 ---
 
